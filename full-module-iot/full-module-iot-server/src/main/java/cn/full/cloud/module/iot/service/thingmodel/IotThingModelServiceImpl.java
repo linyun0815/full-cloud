@@ -222,10 +222,10 @@ public class IotThingModelServiceImpl implements IotThingModelService {
 
     private Integer getTextLength(IotThingModelDO thingModel) {
         ThingModelDataSpecs dataSpecs = thingModel.getProperty().getDataSpecs();
-        if (!(dataSpecs instanceof ThingModelDateOrTextDataSpecs)) {
+        if (!(dataSpecs instanceof ThingModelDateOrTextDataSpecs dateOrTextDataSpecs)) {
             return null;
         }
-        return ((ThingModelDateOrTextDataSpecs) dataSpecs).getLength();
+        return dateOrTextDataSpecs.getLength();
     }
 
     private String convertToVarchar(String value, Integer length) {
@@ -308,10 +308,9 @@ public class IotThingModelServiceImpl implements IotThingModelService {
             return null;
         }
         for (ThingModelDataSpecs dataSpecs : thingModel.getProperty().getDataSpecsList()) {
-            if (!(dataSpecs instanceof ThingModelBoolOrEnumDataSpecs)) {
+            if (!(dataSpecs instanceof ThingModelBoolOrEnumDataSpecs enumDataSpecs)) {
                 continue;
             }
-            ThingModelBoolOrEnumDataSpecs enumDataSpecs = (ThingModelBoolOrEnumDataSpecs) dataSpecs;
             if (StrUtil.equals(enumDataSpecs.getName(), name)) {
                 return enumDataSpecs;
             }
@@ -324,10 +323,9 @@ public class IotThingModelServiceImpl implements IotThingModelService {
             return null;
         }
         for (ThingModelDataSpecs dataSpecs : thingModel.getProperty().getDataSpecsList()) {
-            if (!(dataSpecs instanceof ThingModelBoolOrEnumDataSpecs)) {
+            if (!(dataSpecs instanceof ThingModelBoolOrEnumDataSpecs enumDataSpecs)) {
                 continue;
             }
-            ThingModelBoolOrEnumDataSpecs enumDataSpecs = (ThingModelBoolOrEnumDataSpecs) dataSpecs;
             if (Objects.equals(enumDataSpecs.getValue(), value)) {
                 return enumDataSpecs;
             }
@@ -336,8 +334,8 @@ public class IotThingModelServiceImpl implements IotThingModelService {
     }
 
     private Byte convertBoolToTinyInt(Object value) {
-        if (value instanceof Boolean) {
-            return (Boolean) value ? (byte) 1 : (byte) 0;
+        if (value instanceof Boolean boolValue) {
+            return boolValue ? (byte) 1 : (byte) 0;
         }
         if (value instanceof CharSequence) {
             String text = StrUtil.trim(value.toString());
@@ -360,23 +358,27 @@ public class IotThingModelServiceImpl implements IotThingModelService {
     }
 
     private Long convertToTimestamp(Object value) {
-        if (value instanceof LocalDateTime) {
-            return LocalDateTimeUtil.toEpochMilli((LocalDateTime) value);
-        }
-        if (value instanceof LocalDate) {
-            return LocalDateTimeUtil.toEpochMilli(((LocalDate) value).atStartOfDay());
-        }
-        if (value instanceof Instant) {
-            return ((Instant) value).toEpochMilli();
-        }
-        if (value instanceof OffsetDateTime) {
-            return ((OffsetDateTime) value).toInstant().toEpochMilli();
-        }
-        if (value instanceof ZonedDateTime) {
-            return ((ZonedDateTime) value).toInstant().toEpochMilli();
-        }
-        if (value instanceof Date) {
-            return ((Date) value).getTime();
+        switch (value) {
+            case LocalDateTime localDateTime -> {
+                return LocalDateTimeUtil.toEpochMilli(localDateTime);
+            }
+            case LocalDate localDate -> {
+                return LocalDateTimeUtil.toEpochMilli(localDate.atStartOfDay());
+            }
+            case Instant instant -> {
+                return instant.toEpochMilli();
+            }
+            case OffsetDateTime offsetDateTime -> {
+                return offsetDateTime.toInstant().toEpochMilli();
+            }
+            case ZonedDateTime zonedDateTime -> {
+                return zonedDateTime.toInstant().toEpochMilli();
+            }
+            case Date date -> {
+                return date.getTime();
+            }
+            case null, default -> {
+            }
         }
         Long timestamp = convertToLong(value);
         if (timestamp != null) {

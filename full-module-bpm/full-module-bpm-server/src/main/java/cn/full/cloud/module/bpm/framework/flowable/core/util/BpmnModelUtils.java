@@ -450,8 +450,8 @@ public class BpmnModelUtils {
      * @return 入口连线列表
      */
     public static List<SequenceFlow> getElementIncomingFlows(FlowElement source) {
-        if (source instanceof FlowNode) {
-            return ((FlowNode) source).getIncomingFlows();
+        if (source instanceof FlowNode flowNode) {
+            return flowNode.getIncomingFlows();
         }
         return new ArrayList<>();
     }
@@ -511,8 +511,8 @@ public class BpmnModelUtils {
      * @return 出口连线列表
      */
     public static List<SequenceFlow> getElementOutgoingFlows(FlowElement source) {
-        if (source instanceof FlowNode) {
-            return ((FlowNode) source).getOutgoingFlows();
+        if (source instanceof FlowNode flowNode) {
+            return flowNode.getOutgoingFlows();
         }
         return new ArrayList<>();
     }
@@ -555,8 +555,8 @@ public class BpmnModelUtils {
         Process process = model.getMainProcess();
         // 从 initialFlowElement 找
         FlowElement startElement = process.getInitialFlowElement();
-        if (startElement instanceof StartEvent) {
-            return (StartEvent) startElement;
+        if (startElement instanceof StartEvent startEvent) {
+            return startEvent;
         }
         // 从 flowElementList 找
         return (StartEvent) CollUtil.findOne(process.getFlowElements(), flowElement -> flowElement instanceof StartEvent);
@@ -624,13 +624,13 @@ public class BpmnModelUtils {
             // 添加已经走过的连线
             hasSequenceFlow.add(sequenceFlow.getId());
             // 类型为用户节点，则新增父级节点
-            if (sequenceFlow.getSourceFlowElement() instanceof UserTask) {
-                userTaskList.add((UserTask) sequenceFlow.getSourceFlowElement());
+            if (sequenceFlow.getSourceFlowElement() instanceof UserTask userTask) {
+                userTaskList.add(userTask);
             }
             // 类型为子流程，则添加子流程开始节点出口处相连的节点
-            if (sequenceFlow.getSourceFlowElement() instanceof SubProcess) {
+            if (sequenceFlow.getSourceFlowElement() instanceof SubProcess subProcess) {
                 // 获取子流程用户任务节点
-                List<UserTask> childUserTaskList = findChildProcessUserTaskList((StartEvent) ((SubProcess) sequenceFlow.getSourceFlowElement()).getFlowElements().toArray()[0], null, null);
+                List<UserTask> childUserTaskList = findChildProcessUserTaskList((StartEvent) subProcess.getFlowElements().toArray()[0], null, null);
                 // 如果找到节点，则说明该线路找到节点，不继续向下找，反之继续
                 if (CollUtil.isNotEmpty(childUserTaskList)) {
                     userTaskList.addAll(childUserTaskList);
@@ -668,13 +668,13 @@ public class BpmnModelUtils {
             // 添加已经走过的连线
             hasSequenceFlow.add(sequenceFlow.getId());
             // 如果为用户任务类型，且任务节点的 Key 正在运行的任务中存在，添加
-            if (sequenceFlow.getTargetFlowElement() instanceof UserTask) {
-                userTaskList.add((UserTask) sequenceFlow.getTargetFlowElement());
+            if (sequenceFlow.getTargetFlowElement() instanceof UserTask userTask) {
+                userTaskList.add(userTask);
                 continue;
             }
             // 如果节点为子流程节点情况，则从节点中的第一个节点开始获取
-            if (sequenceFlow.getTargetFlowElement() instanceof SubProcess) {
-                List<UserTask> childUserTaskList = findChildProcessUserTaskList((FlowElement) (((SubProcess) sequenceFlow.getTargetFlowElement()).getFlowElements().toArray()[0]), hasSequenceFlow, null);
+            if (sequenceFlow.getTargetFlowElement() instanceof SubProcess subProcess) {
+                List<UserTask> childUserTaskList = findChildProcessUserTaskList((FlowElement) (subProcess.getFlowElements().toArray()[0]), hasSequenceFlow, null);
                 // 如果找到节点，则说明该线路找到节点，不继续向下找，反之继续
                 if (CollUtil.isNotEmpty(childUserTaskList)) {
                     userTaskList.addAll(childUserTaskList);
@@ -749,8 +749,8 @@ public class BpmnModelUtils {
                 return true;
             }
 
-            if (flowElementsContainer instanceof FlowElement) {
-                flowElementsContainer = ((FlowElement) flowElementsContainer).getParentContainer();
+            if (flowElementsContainer instanceof FlowElement parentFlowElement) {
+                flowElementsContainer = parentFlowElement.getParentContainer();
             } else {
                 flowElementsContainer = null;
             }
@@ -790,13 +790,13 @@ public class BpmnModelUtils {
             // 添加已经走过的连线
             hasSequenceFlow.add(sequenceFlow.getId());
             // 如果为用户任务类型，且任务节点的 Key 正在运行的任务中存在，添加
-            if (sequenceFlow.getTargetFlowElement() instanceof UserTask && runTaskKeyList.contains((sequenceFlow.getTargetFlowElement()).getId())) {
-                userTaskList.add((UserTask) sequenceFlow.getTargetFlowElement());
+            if (sequenceFlow.getTargetFlowElement() instanceof UserTask userTask && runTaskKeyList.contains(userTask.getId())) {
+                userTaskList.add(userTask);
                 continue;
             }
             // 如果节点为子流程节点情况，则从节点中的第一个节点开始获取
-            if (sequenceFlow.getTargetFlowElement() instanceof SubProcess) {
-                List<UserTask> childUserTaskList = iteratorFindChildUserTasks((FlowElement) (((SubProcess) sequenceFlow.getTargetFlowElement()).getFlowElements().toArray()[0]), runTaskKeyList, hasSequenceFlow, null);
+            if (sequenceFlow.getTargetFlowElement() instanceof SubProcess subProcess) {
+                List<UserTask> childUserTaskList = iteratorFindChildUserTasks((FlowElement) (subProcess.getFlowElements().toArray()[0]), runTaskKeyList, hasSequenceFlow, null);
                 // 如果找到节点，则说明该线路找到节点，不继续向下找，反之继续
                 if (CollUtil.isNotEmpty(childUserTaskList)) {
                     userTaskList.addAll(childUserTaskList);
@@ -860,27 +860,26 @@ public class BpmnModelUtils {
         }
 
         // 情况：ExclusiveGateway 排它，只有一个满足条件的。如果没有，就走默认的
-        if (currentElement instanceof ExclusiveGateway) {
+        if (currentElement instanceof ExclusiveGateway exclusiveGateway) {
             // 查找满足条件的 SequenceFlow 路径
-            SequenceFlow matchSequenceFlow = findMatchSequenceFlowByExclusiveGateway((Gateway) currentElement, variables);
+            SequenceFlow matchSequenceFlow = findMatchSequenceFlowByExclusiveGateway(exclusiveGateway, variables);
             // 遍历满足条件的 SequenceFlow 路径
             if (matchSequenceFlow != null) {
                 simulateNextFlowElements(matchSequenceFlow.getTargetFlowElement(), variables, resultElements, visitElements);
             }
         }
         // 情况：InclusiveGateway 包容，多个满足条件的。如果没有，就走默认的
-        else if (currentElement instanceof InclusiveGateway) {
+        else if (currentElement instanceof InclusiveGateway inclusiveGateway) {
             // 查找满足条件的 SequenceFlow 路径
-            Collection<SequenceFlow> matchSequenceFlows = findMatchSequenceFlowsByInclusiveGateway((Gateway) currentElement, variables);
+            Collection<SequenceFlow> matchSequenceFlows = findMatchSequenceFlowsByInclusiveGateway(inclusiveGateway, variables);
             // 遍历满足条件的 SequenceFlow 路径
             matchSequenceFlows.forEach(
                     flow -> simulateNextFlowElements(flow.getTargetFlowElement(), variables, resultElements, visitElements));
         }
         // 情况：ParallelGateway 并行，都满足，都走
-        else if (currentElement instanceof ParallelGateway) {
-            Gateway gateway = (Gateway) currentElement;
+        else if (currentElement instanceof ParallelGateway parallelGateway) {
             // 遍历子节点
-            gateway.getOutgoingFlows().forEach(
+            parallelGateway.getOutgoingFlows().forEach(
                     nextElement -> simulateNextFlowElements(nextElement.getTargetFlowElement(), variables, resultElements, visitElements));
         }
     }
@@ -894,12 +893,12 @@ public class BpmnModelUtils {
     public static boolean isSkipNode(FlowElement flowNode, Map<String, Object> variables) {
         // 1. 检查节点是否有跳过表达式（支持多种任务节点类型）
         String skipExpression = null;
-        if (flowNode instanceof UserTask) {
-            skipExpression = ((UserTask) flowNode).getSkipExpression();
-        } else if (flowNode instanceof ServiceTask) {
-            skipExpression = ((ServiceTask) flowNode).getSkipExpression();
-        } else if (flowNode instanceof ScriptTask) {
-            skipExpression = ((ScriptTask) flowNode).getSkipExpression();
+        if (flowNode instanceof UserTask userTask) {
+            skipExpression = userTask.getSkipExpression();
+        } else if (flowNode instanceof ServiceTask serviceTask) {
+            skipExpression = serviceTask.getSkipExpression();
+        } else if (flowNode instanceof ScriptTask scriptTask) {
+            skipExpression = scriptTask.getSkipExpression();
         }
 
         if (StrUtil.isEmpty(skipExpression)) {
@@ -940,8 +939,7 @@ public class BpmnModelUtils {
                 break;
             }
             // 情况一：处理不同类型的网关
-            if (targetElement instanceof Gateway) {
-                Gateway gateway = (Gateway) targetElement;
+            if (targetElement instanceof Gateway gateway) {
                 if (gateway instanceof ExclusiveGateway) {
                     handleExclusiveGateway(gateway, bpmnModel, variables, nextFlowNodes);
                 } else if (gateway instanceof InclusiveGateway) {
@@ -982,8 +980,8 @@ public class BpmnModelUtils {
         // 1. 根据节点类型决定要遍历的出口连线
         //    网关需要根据条件表达式筛选；其它节点直接取所有 outgoing flows
         List<SequenceFlow> outgoingFlows;
-        if (currentElement instanceof Gateway) {
-            outgoingFlows = getGatewayOutgoingFlows((Gateway) currentElement, variables);
+        if (currentElement instanceof Gateway gateway) {
+            outgoingFlows = getGatewayOutgoingFlows(gateway, variables);
         } else {
             outgoingFlows = getElementOutgoingFlows(currentElement);
         }
@@ -1002,9 +1000,9 @@ public class BpmnModelUtils {
             if (targetElement == null || targetElement instanceof EndEvent) {
                 continue;
             }
-            if (targetElement instanceof UserTask) {
+            if (targetElement instanceof UserTask userTask) {
                 // 找到用户任务：加入结果
-                userTaskList.add((UserTask) targetElement);
+                userTaskList.add(userTask);
             } else {
                 // 非用户任务（网关、服务任务、中间事件等）：继续递归向下查找
                 getNextUserTasks(targetElement, bpmnModel, variables, hasSequenceFlow, userTaskList);
@@ -1063,9 +1061,9 @@ public class BpmnModelUtils {
                 // 添加已经走过的连线
                 hasSequenceFlow.add(sequenceFlow.getId());
                 FlowElement targetFlowElement = sequenceFlow.getTargetFlowElement();
-                if (targetFlowElement instanceof UserTask) {
+                if (targetFlowElement instanceof UserTask userTask) {
                     // 若节点为用户任务，加入到结果列表中
-                    userTaskList.add((UserTask) targetFlowElement);
+                    userTaskList.add(userTask);
                 } else {
                     // 若节点非用户任务，继续递归查找下一个节点
                     getNextUserTasks(targetFlowElement, hasSequenceFlow, userTaskList);
@@ -1090,8 +1088,8 @@ public class BpmnModelUtils {
         // 遍历满足条件的 SequenceFlow 路径
         if (matchSequenceFlow != null) {
             FlowElement targetElement = bpmnModel.getFlowElement(matchSequenceFlow.getTargetRef());
-            if (targetElement instanceof FlowNode) {
-                nextFlowNodes.add((FlowNode) targetElement);
+            if (targetElement instanceof FlowNode flowNode) {
+                nextFlowNodes.add(flowNode);
             }
         }
     }
@@ -1133,8 +1131,8 @@ public class BpmnModelUtils {
         // 遍历满足条件的 SequenceFlow 路径，获取目标节点
         matchSequenceFlows.forEach(flow -> {
             FlowElement targetElement = bpmnModel.getFlowElement(flow.getTargetRef());
-            if (targetElement instanceof FlowNode) {
-                nextFlowNodes.add((FlowNode) targetElement);
+            if (targetElement instanceof FlowNode flowNode) {
+                nextFlowNodes.add(flowNode);
             }
         });
     }
@@ -1176,8 +1174,8 @@ public class BpmnModelUtils {
         // 并行网关，遍历所有出口路径，获取目标节点
         gateway.getOutgoingFlows().forEach(flow -> {
             FlowElement targetElement = bpmnModel.getFlowElement(flow.getTargetRef());
-            if (targetElement instanceof FlowNode) {
-                nextFlowNodes.add((FlowNode) targetElement);
+            if (targetElement instanceof FlowNode flowNode) {
+                nextFlowNodes.add(flowNode);
             }
         });
     }
@@ -1209,12 +1207,10 @@ public class BpmnModelUtils {
         }
     }
 
-    @SuppressWarnings("PatternVariableCanBeUsed")
     public static boolean isSequentialUserTask(FlowElement flowElement) {
-        if (!(flowElement instanceof UserTask)) {
+        if (!(flowElement instanceof UserTask userTask)) {
             return false;
         }
-        UserTask userTask = (UserTask) flowElement;
         MultiInstanceLoopCharacteristics loopCharacteristics = userTask.getLoopCharacteristics();
         return loopCharacteristics != null && loopCharacteristics.isSequential();
     }

@@ -53,7 +53,6 @@ public class ColumnWidthMatchStyleStrategy extends AbstractColumnWidthStyleStrat
         }
     }
 
-    @SuppressWarnings("EnhancedSwitchMigration")
     private Integer dataLength(List<WriteCellData<?>> cellDataList, Cell cell, Boolean isHead) {
         if (isHead) {
             return cell.getStringCellValue().getBytes(StandardCharsets.UTF_8).length;
@@ -63,18 +62,13 @@ public class ColumnWidthMatchStyleStrategy extends AbstractColumnWidthStyleStrat
         if (type == null) {
             return -1;
         }
-        switch (type) {
-            case STRING:
-                return cellData.getStringValue().getBytes(StandardCharsets.UTF_8).length;
-            case BOOLEAN:
-                return cellData.getBooleanValue().toString().getBytes(StandardCharsets.UTF_8).length;
-            case NUMBER:
-                return cellData.getNumberValue().toString().getBytes(StandardCharsets.UTF_8).length;
-            case DATE:
-                return cellData.getDateValue().toString().getBytes(StandardCharsets.UTF_8).length;
-            default:
-                return -1;
-        }
+        return switch (type) {
+            case STRING -> cellData.getStringValue().getBytes(StandardCharsets.UTF_8).length;
+            case BOOLEAN -> cellData.getBooleanValue().toString().getBytes(StandardCharsets.UTF_8).length;
+            case NUMBER -> cellData.getNumberValue().toString().getBytes(StandardCharsets.UTF_8).length;
+            case DATE -> cellData.getDateValue().toString().getBytes(StandardCharsets.UTF_8).length;
+            default -> -1;
+        };
     }
 
 }

@@ -88,13 +88,6 @@ public class XingHuoChatModel implements ChatModel {
         return options;
     }
 
-    @Override
-    @Deprecated(forRemoval = true)
-    @SuppressWarnings("removal")
-    public ChatOptions getDefaultOptions() {
-        return getOptions();
-    }
-
     private ChatModel getChatModel(Prompt prompt) {
         String model = options.getModel();
         ChatOptions options = prompt.getOptions();

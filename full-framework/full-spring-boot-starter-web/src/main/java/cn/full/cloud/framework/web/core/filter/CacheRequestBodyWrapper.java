@@ -18,13 +18,26 @@ import java.io.InputStreamReader;
 public class CacheRequestBodyWrapper extends HttpServletRequestWrapper {
 
     /**
-     * 缓存的内容
+     * 原始请求，用于首次读取 body
      */
-    private final byte[] body;
+    private final HttpServletRequest request;
+
+    /**
+     * 缓存的内容，按需读取
+     */
+    private byte[] body;
 
     public CacheRequestBodyWrapper(HttpServletRequest request) {
         super(request);
-        body = ServletUtils.getBodyBytes(request);
+        this.request = request;
+    }
+
+    private byte[] getBodyBytes() {
+        if (body == null) {
+            byte[] bytes = ServletUtils.getBodyBytes(request);
+            body = bytes != null ? bytes : new byte[0];
+        }
+        return body;
     }
 
     @Override
@@ -34,17 +47,24 @@ public class CacheRequestBodyWrapper extends HttpServletRequestWrapper {
 
     @Override
     public int getContentLength() {
-        return body.length;
+        if (body != null) {
+            return body.length;
+        }
+        long contentLength = super.getContentLengthLong();
+        return contentLength >= 0 && contentLength <= Integer.MAX_VALUE ? (int) contentLength : -1;
     }
 
     @Override
     public long getContentLengthLong() {
-        return body.length;
+        if (body != null) {
+            return body.length;
+        }
+        return super.getContentLengthLong();
     }
 
     @Override
     public ServletInputStream getInputStream() {
-        final ByteArrayInputStream inputStream = new ByteArrayInputStream(body);
+        final ByteArrayInputStream inputStream = new ByteArrayInputStream(getBodyBytes());
         // 返回 ServletInputStream
         return new ServletInputStream() {
 
@@ -68,7 +88,7 @@ public class CacheRequestBodyWrapper extends HttpServletRequestWrapper {
 
             @Override
             public int available() {
-                return body.length;
+                return getBodyBytes().length;
             }
 
         };

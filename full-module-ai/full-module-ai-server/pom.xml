@@ -214,6 +214,10 @@
                     <groupId>com.google.code.findbugs</groupId>
                     <artifactId>jsr305</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>junit</groupId>
+                    <artifactId>junit</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
         <dependency>
@@ -361,6 +365,11 @@
                 <exclusion>
                     <groupId>com.alibaba</groupId>
                     <artifactId>fastjson</artifactId>
+                </exclusion>
+                <exclusion>
+                    <!-- POM 声明了 JDK8 的 jdk.tools:systemPath，JDK25 下会打印无效模型告警；仅为注解包，排除不影响运行 -->
+                    <groupId>org.apache.yetus</groupId>
+                    <artifactId>audience-annotations</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>

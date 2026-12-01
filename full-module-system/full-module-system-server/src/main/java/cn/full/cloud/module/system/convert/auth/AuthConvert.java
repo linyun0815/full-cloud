@@ -2,12 +2,13 @@ package cn.full.cloud.module.system.convert.auth;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
-import cn.full.cloud.framework.common.util.object.BeanUtils;
 import cn.full.cloud.module.system.api.sms.dto.code.SmsCodeSendReqDTO;
 import cn.full.cloud.module.system.api.sms.dto.code.SmsCodeUseReqDTO;
+import cn.full.cloud.module.system.controller.admin.auth.vo.AuthLoginRespVO;
 import cn.full.cloud.module.system.controller.admin.auth.vo.AuthPermissionInfoRespVO;
 import cn.full.cloud.module.system.controller.admin.auth.vo.AuthSmsLoginReqVO;
 import cn.full.cloud.module.system.controller.admin.auth.vo.AuthSmsSendReqVO;
+import cn.full.cloud.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
 import cn.full.cloud.module.system.dal.dataobject.permission.MenuDO;
 import cn.full.cloud.module.system.dal.dataobject.permission.RoleDO;
 import cn.full.cloud.module.system.dal.dataobject.user.AdminUserDO;
@@ -28,15 +29,30 @@ public interface AuthConvert {
 
     AuthConvert INSTANCE = Mappers.getMapper(AuthConvert.class);
 
+    /**
+     * 将访问令牌转换为登录响应
+     */
+    AuthLoginRespVO convert(OAuth2AccessTokenDO accessTokenDO);
+
+    /**
+     * 将用户转换为权限信息中的用户信息
+     */
+    AuthPermissionInfoRespVO.UserVO convert(AdminUserDO user);
+
+    /**
+     * 将菜单转换为权限信息中的菜单节点；children 初始化为可变列表，供构建菜单树使用
+     */
+    @Mapping(target = "children", expression = "java(new java.util.ArrayList<>())")
+    AuthPermissionInfoRespVO.MenuVO convert(MenuDO menu);
+
     default AuthPermissionInfoRespVO convert(AdminUserDO user, List<RoleDO> roleList, List<MenuDO> menuList) {
-        return AuthPermissionInfoRespVO.builder()
-                .user(BeanUtils.toBean(user, AuthPermissionInfoRespVO.UserVO.class))
-                .roles(convertSet(roleList, RoleDO::getCode))
+        return new AuthPermissionInfoRespVO(
+                convert(user),
+                convertSet(roleList, RoleDO::getCode),
                 // 权限标识信息
-                .permissions(convertSet(menuList, MenuDO::getPermission))
+                convertSet(menuList, MenuDO::getPermission),
                 // 菜单树
-                .menus(buildMenuTree(menuList))
-                .build();
+                buildMenuTree(menuList));
     }
 
     /**
@@ -57,25 +73,21 @@ public interface AuthConvert {
         // 构建菜单树
         // 使用 LinkedHashMap 的原因，是为了排序 。实际也可以用 Stream API ，就是太丑了。
         Map<Long, AuthPermissionInfoRespVO.MenuVO> treeNodeMap = new LinkedHashMap<>();
-        menuList.forEach(menu -> treeNodeMap.put(menu.getId(),
-                BeanUtils.toBean(menu, AuthPermissionInfoRespVO.MenuVO.class)));
+        menuList.forEach(menu -> treeNodeMap.put(menu.getId(), convert(menu)));
         // 处理父子关系
-        treeNodeMap.values().stream().filter(node -> ObjUtil.notEqual(node.getParentId(), ID_ROOT)).forEach(childNode -> {
+        treeNodeMap.values().stream().filter(node -> ObjUtil.notEqual(node.parentId(), ID_ROOT)).forEach(childNode -> {
             // 获得父节点
-            AuthPermissionInfoRespVO.MenuVO parentNode = treeNodeMap.get(childNode.getParentId());
+            AuthPermissionInfoRespVO.MenuVO parentNode = treeNodeMap.get(childNode.parentId());
             if (parentNode == null) {
                 LoggerFactory.getLogger(getClass()).error("[buildRouterTree][resource({}) 找不到父资源({})]",
-                        childNode.getId(), childNode.getParentId());
+                        childNode.id(), childNode.parentId());
                 return;
             }
             // 将自己添加到父节点中
-            if (parentNode.getChildren() == null) {
-                parentNode.setChildren(new ArrayList<>());
-            }
-            parentNode.getChildren().add(childNode);
+            parentNode.children().add(childNode);
         });
         // 获得到所有的根节点
-        return filterList(treeNodeMap.values(), node -> ID_ROOT.equals(node.getParentId()));
+        return filterList(treeNodeMap.values(), node -> ID_ROOT.equals(node.parentId()));
     }
 
     @Mapping(target = "createIp", ignore = true) // 由调用方设置

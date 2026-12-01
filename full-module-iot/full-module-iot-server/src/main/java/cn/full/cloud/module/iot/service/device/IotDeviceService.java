@@ -14,7 +14,7 @@ import cn.full.cloud.module.iot.core.topic.topo.IotDeviceTopoGetRespDTO;
 import cn.full.cloud.module.iot.dal.dataobject.device.IotDeviceDO;
 import jakarta.validation.Valid;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collection;

@@ -27,14 +27,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.AnnotatedElementUtils;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.method.HandlerMethod;
 
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import tools.jackson.databind.JsonNode;
 
 import static cn.full.cloud.framework.apilog.core.interceptor.ApiAccessLogInterceptor.ATTRIBUTE_HANDLER_METHOD;
@@ -59,6 +61,12 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
             "secret", "clientSecret", "client_secret", // OAuth2 客户端、社交客户端
             "apiKey", "apiSecret", // 短信渠道
             "accessKey", "accessSecret", "privateKey", "privateKeyPassphrase"}; // 文件存储
+
+    /**
+     * 方法注解缓存，避免每个请求都做一次 AnnotatedElementUtils 反射查找
+     */
+    private static final Map<Method, Optional<ApiAccessLog>> API_ACCESS_LOG_ANNOTATION_CACHE =
+            new ConcurrentHashMap<>();
 
     private final String applicationName;
 
@@ -175,31 +183,26 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         if (handlerMethod == null) {
             return null;
         }
-        ApiAccessLog annotation = AnnotatedElementUtils.findMergedAnnotation(
-                handlerMethod.getMethod(), ApiAccessLog.class);
-        return annotation != null ? annotation : AnnotatedElementUtils.findMergedAnnotation(
-                handlerMethod.getBeanType(), ApiAccessLog.class);
+        Method method = handlerMethod.getMethod();
+        return API_ACCESS_LOG_ANNOTATION_CACHE.computeIfAbsent(method, m -> {
+            ApiAccessLog annotation = AnnotatedElementUtils.findMergedAnnotation(m, ApiAccessLog.class);
+            if (annotation == null) {
+                annotation = AnnotatedElementUtils.findMergedAnnotation(handlerMethod.getBeanType(), ApiAccessLog.class);
+            }
+            return Optional.ofNullable(annotation);
+        }).orElse(null);
     }
 
     // ========== 解析 @ApiAccessLog、@Swagger 注解  ==========
 
     private static OperateTypeEnum parseOperateLogType(HttpServletRequest request) {
-        RequestMethod requestMethod = RequestMethod.resolve(request.getMethod());
-        if (requestMethod == null) {
-            return OperateTypeEnum.OTHER;
-        }
-        switch (requestMethod) {
-            case GET:
-                return OperateTypeEnum.GET;
-            case POST:
-                return OperateTypeEnum.CREATE;
-            case PUT:
-                return OperateTypeEnum.UPDATE;
-            case DELETE:
-                return OperateTypeEnum.DELETE;
-            default:
-                return OperateTypeEnum.OTHER;
-        }
+        return switch (request.getMethod()) {
+            case "GET" -> OperateTypeEnum.GET;
+            case "POST" -> OperateTypeEnum.CREATE;
+            case "PUT" -> OperateTypeEnum.UPDATE;
+            case "DELETE" -> OperateTypeEnum.DELETE;
+            default -> OperateTypeEnum.OTHER;
+        };
     }
 
     // ========== 请求和响应的脱敏逻辑，移除类似 password、token 等敏感字段 ==========

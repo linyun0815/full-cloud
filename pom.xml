@@ -41,9 +41,10 @@
         <revision>2026.10-jdk25-SNAPSHOT</revision>
         <!-- Maven 相关 -->
         <java.version>25</java.version>
+        <maven.compiler.release>${java.version}</maven.compiler.release>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
-        <maven-surefire-plugin.version>3.5.5</maven-surefire-plugin.version>
+        <maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
         <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
         <flatten-maven-plugin.version>1.7.2</flatten-maven-plugin.version>
         <!-- maven-surefire-plugin 暂时无法通过 bom 的依赖读取（兼容老版本 IDEA 2024 及以前版本） -->
@@ -112,8 +113,12 @@
                         </annotationProcessorPaths>
                         <!-- 编译参数写在 arg 内，解决 Spring Boot 3.2 的 Parameter Name Discovery 问题 -->
                         <debug>false</debug>
+                        <!-- JDK25 下进程内编译时，未使用 MapStruct 的模块会误报 -A 选项未被识别，fork 独立 javac 进程规避 -->
+                        <fork>true</fork>
                         <compilerArgs>
                             <arg>-parameters</arg>
+                            <!-- 大量 VO/DTO 转换刻意只映射部分字段，统一关闭 MapStruct 的未映射目标属性告警 -->
+                            <arg>-Amapstruct.unmappedTargetPolicy=IGNORE</arg>
                         </compilerArgs>
                     </configuration>
                 </plugin>

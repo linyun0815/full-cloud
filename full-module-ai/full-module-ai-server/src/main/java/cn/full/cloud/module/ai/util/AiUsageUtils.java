@@ -118,19 +118,20 @@ public class AiUsageUtils {
         }
 
         // 3. 已知厂商的原生 record，保留 null 语义（OpenAI 官方 SDK 的用量字段必填，走第 5 步的标准 getter）
-        if (nativeUsage instanceof DeepSeekApi.Usage) {
-            DeepSeekApi.Usage deepSeekUsage = (DeepSeekApi.Usage) nativeUsage;
-            return new UsageSnapshot(Convert.toLong(deepSeekUsage.promptTokens()), Convert.toLong(deepSeekUsage.completionTokens()));
-        }
-        if (nativeUsage instanceof DashScopeApiSpec.TokenUsage) {
-            DashScopeApiSpec.TokenUsage dashScopeUsage = (DashScopeApiSpec.TokenUsage) nativeUsage;
-            return new UsageSnapshot(Convert.toLong(dashScopeUsage.inputTokens()), Convert.toLong(dashScopeUsage.outputTokens()));
-        }
-        if (nativeUsage instanceof GenerateContentResponseUsageMetadata) {
-            // Gemini 原生客户端：工具提示、思考 Token 单独返回，标准 getter 的 promptTokens、completionTokens 不含，这里分别计入输入、输出
-            GenerateContentResponseUsageMetadata geminiUsage = (GenerateContentResponseUsageMetadata) nativeUsage;
-            return new UsageSnapshot(sumGeminiInput(geminiUsage.promptTokenCount().orElse(null), geminiUsage.toolUsePromptTokenCount().orElse(null)),
-                    sumGeminiOutput(geminiUsage.candidatesTokenCount().orElse(null), geminiUsage.thoughtsTokenCount().orElse(null)));
+        switch (nativeUsage) {
+            case DeepSeekApi.Usage deepSeekUsage -> {
+                return new UsageSnapshot(Convert.toLong(deepSeekUsage.promptTokens()), Convert.toLong(deepSeekUsage.completionTokens()));
+            }
+            case DashScopeApiSpec.TokenUsage dashScopeUsage -> {
+                return new UsageSnapshot(Convert.toLong(dashScopeUsage.inputTokens()), Convert.toLong(dashScopeUsage.outputTokens()));
+            }
+            case GenerateContentResponseUsageMetadata geminiUsage -> {
+                // Gemini 原生客户端：工具提示、思考 Token 单独返回，标准 getter 的 promptTokens、completionTokens 不含，这里分别计入输入、输出
+                return new UsageSnapshot(sumGeminiInput(geminiUsage.promptTokenCount().orElse(null), geminiUsage.toolUsePromptTokenCount().orElse(null)),
+                        sumGeminiOutput(geminiUsage.candidatesTokenCount().orElse(null), geminiUsage.thoughtsTokenCount().orElse(null)));
+            }
+            case null, default -> {
+            }
         }
         if (StrUtil.equals(platform, AiPlatformEnum.GEMINI.getPlatform()) && nativeUsage == null) {
             // Gemini 多轮累加用量：Spring AI 2.x 的 ChatClient 带工具续调用时，把各轮用量累加为原生用量为 null 的 DefaultUsage
@@ -140,8 +141,7 @@ public class AiUsageUtils {
         }
 
         // 4. Map 原生用量，含任一标准 KEY 时以 Map 为准，缺少的一项保持未知
-        if (nativeUsage instanceof Map && containsAnyStandardKey((Map<?, ?>) nativeUsage)) {
-            Map<?, ?> nativeMap = (Map<?, ?>) nativeUsage;
+        if (nativeUsage instanceof Map<?, ?> nativeMap && containsAnyStandardKey(nativeMap)) {
             return new UsageSnapshot(getFirstLong(nativeMap, NATIVE_INPUT_KEYS), getFirstLong(nativeMap, NATIVE_OUTPUT_KEYS));
         }
 
@@ -495,8 +495,8 @@ public class AiUsageUtils {
      * @return JSON 字符串；不是这几个 SDK 的对象时返回 null
      */
     private static String toSdkJson(Object value) {
-        if (value instanceof JsonSerializable) {
-            return ((JsonSerializable) value).toJson();
+        if (value instanceof JsonSerializable jsonSerializable) {
+            return jsonSerializable.toJson();
         }
         String className = value.getClass().getName();
         try {

@@ -1,8 +1,8 @@
 package cn.full.cloud.module.system.api.permission;
 
 import cn.full.cloud.framework.common.pojo.CommonResult;
-import cn.full.cloud.framework.common.util.object.BeanUtils;
 import cn.full.cloud.module.system.api.permission.dto.RoleRespDTO;
+import cn.full.cloud.module.system.convert.permission.RoleApiConvert;
 import cn.full.cloud.module.system.dal.dataobject.permission.RoleDO;
 import cn.full.cloud.module.system.service.permission.RoleService;
 import org.springframework.validation.annotation.Validated;
@@ -30,13 +30,13 @@ public class RoleApiImpl implements RoleApi {
     @Override
     public CommonResult<RoleRespDTO> getRole(Long id) {
         RoleDO role = roleService.getRole(id);
-        return success(BeanUtils.toBean(role, RoleRespDTO.class));
+        return success(RoleApiConvert.INSTANCE.convert(role));
     }
 
     @Override
     public CommonResult<List<RoleRespDTO>> getRoleList(Collection<Long> ids) {
         List<RoleDO> list = roleService.getRoleList(ids);
-        return success(BeanUtils.toBean(list, RoleRespDTO.class));
+        return success(RoleApiConvert.INSTANCE.convertList(list));
     }
 
 }

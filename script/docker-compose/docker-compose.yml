@@ -21,8 +21,8 @@ x-common-env: &common-env
 # system-server、infra-server 共用：数据库、Redis，以及 application-dev.yaml 中需要关闭的外部依赖
 x-app-env: &app-env
   <<: *common-env
-  # 业务服务 JVM：堆 192~320m，非堆内存各项设上限，避免小内存服务器被拖死
-  JAVA_OPTS: ${APP_JAVA_OPTS:--Xms192m -Xmx320m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:MaxDirectMemorySize=96m -Xss512k -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError}
+  # 业务服务 JVM：堆 192~288m，非堆内存各项设上限，避免小内存服务器被拖死
+  JAVA_OPTS: ${APP_JAVA_OPTS:--Xms192m -Xmx288m -XX:MaxMetaspaceSize=160m -XX:MetaspaceSize=96m -XX:ReservedCodeCacheSize=48m -XX:MaxDirectMemorySize=64m -Xss512k -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -XX:+UseCompactObjectHeaders -XX:+ExitOnOutOfMemoryError}
   # 数据库：主库、从库都要覆盖，否则会使用 application-${SPRING_PROFILES_ACTIVE}.yaml 中的 127.0.0.1
   SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL: jdbc:mysql://${MYSQL_HOST:-mysql}:${MYSQL_PORT:-3306}/${MYSQL_DATABASE:-ruoyi-vue-pro}?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true
   SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME: ${MYSQL_USER:-yudao}
@@ -56,7 +56,7 @@ services:
     environment:
       <<: *common-env
       # 网关 JVM：堆 128~256m
-      JAVA_OPTS: ${GATEWAY_JAVA_OPTS:--Xms128m -Xmx256m -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m -XX:MaxDirectMemorySize=96m -Xss512k -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError}
+      JAVA_OPTS: ${GATEWAY_JAVA_OPTS:--Xms128m -Xmx256m -XX:MaxMetaspaceSize=96m -XX:ReservedCodeCacheSize=48m -XX:MaxDirectMemorySize=64m -Xss512k -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -XX:+UseCompactObjectHeaders -XX:+ExitOnOutOfMemoryError}
     # 容器内存上限：超出时只影响本容器，不会把宿主机拖入 swap/OOM
     mem_limit: ${GATEWAY_MEM_LIMIT:-512m}
     memswap_limit: ${GATEWAY_MEM_LIMIT:-512m}

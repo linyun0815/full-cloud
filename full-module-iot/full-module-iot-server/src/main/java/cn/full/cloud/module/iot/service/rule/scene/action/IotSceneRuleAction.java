@@ -4,7 +4,7 @@ import cn.full.cloud.module.iot.core.mq.message.IotDeviceMessage;
 import cn.full.cloud.module.iot.dal.dataobject.rule.IotSceneRuleDO;
 import cn.full.cloud.module.iot.enums.rule.IotSceneRuleActionTypeEnum;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * IoT 场景联动的执行器接口

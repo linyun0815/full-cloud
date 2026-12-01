@@ -31,6 +31,11 @@ public class TimestampLocalDateTimeSerializer extends StdScalarSerializer<LocalD
 
     private static final Map<Class<?>, Map<String, Field>> FIELD_CACHE = new ConcurrentHashMap<>();
 
+    /**
+     * 按 pattern 缓存 DateTimeFormatter，避免每次序列化都重新解析 pattern
+     */
+    private static final Map<String, DateTimeFormatter> FORMATTER_CACHE = new ConcurrentHashMap<>();
+
     public TimestampLocalDateTimeSerializer() {
         super(LocalDateTime.class);
     }
@@ -49,7 +54,8 @@ public class TimestampLocalDateTimeSerializer extends StdScalarSerializer<LocalD
                 if (field != null && field.isAnnotationPresent(JsonFormat.class)) {
                     JsonFormat jsonFormat = field.getAnnotation(JsonFormat.class);
                     try {
-                        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(jsonFormat.pattern());
+                        DateTimeFormatter formatter = FORMATTER_CACHE.computeIfAbsent(
+                                jsonFormat.pattern(), DateTimeFormatter::ofPattern);
                         gen.writeString(formatter.format(value));
                         return;
                     } catch (Exception ex) {

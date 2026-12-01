@@ -5,6 +5,7 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 
 import java.time.Duration;
+import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 /**
@@ -20,6 +21,11 @@ public class CacheUtils {
      * @see <a href="">本地缓存 CacheUtils 工具类建议</a>
      */
     private static final Integer CACHE_MAX_SIZE = 10000;
+
+    /**
+     * 所有异步刷新缓存共享一个虚拟线程执行器，避免每个缓存各自创建无界平台线程池
+     */
+    private static final Executor ASYNC_RELOAD_EXECUTOR = Executors.newVirtualThreadPerTaskExecutor();
 
     /**
      * 构建异步刷新的 LoadingCache 对象
@@ -40,7 +46,7 @@ public class CacheUtils {
                 // 只阻塞当前数据加载线程，其他线程返回旧值
                 .refreshAfterWrite(duration)
                 // 通过 asyncReloading 实现全异步加载，包括 refreshAfterWrite 被阻塞的加载线程
-                .build(CacheLoader.asyncReloading(loader, Executors.newCachedThreadPool())); // TODO 芋艿：可能要思考下，未来要不要做成可配置
+                .build(CacheLoader.asyncReloading(loader, ASYNC_RELOAD_EXECUTOR));
     }
 
     /**

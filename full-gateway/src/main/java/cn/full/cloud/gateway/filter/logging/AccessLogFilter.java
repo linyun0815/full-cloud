@@ -4,7 +4,6 @@ import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.URLUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONUtil;
 import cn.full.cloud.framework.common.util.json.JsonUtils;
 import cn.full.cloud.gateway.util.SkyWalkingTraceUtils;
 import cn.full.cloud.gateway.util.SecurityFrameworkUtils;
@@ -20,9 +19,7 @@ import org.springframework.cloud.gateway.support.BodyInserterContext;
 import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
 import org.springframework.core.Ordered;
 import org.springframework.core.io.buffer.DataBuffer;
-import org.springframework.core.io.buffer.DataBufferFactory;
-import org.springframework.core.io.buffer.DataBufferUtils;
-import org.springframework.core.io.buffer.DefaultDataBufferFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -43,6 +40,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import jakarta.annotation.Resource;
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -78,8 +76,24 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
     private static final String SENSITIVE_VALUE = "******";
     private static final String IGNORED_BODY = "[UReport2 报表请求，不记录内容]";
 
+    /**
+     * 响应日志最多采样的字节数，避免大响应（如分页、报表）在日志链路里被完整复制
+     */
+    private static final int MAX_RESPONSE_BODY_LOG_BYTES = 64 * 1024;
+
+    private static String decodeResponseBody(ByteArrayOutputStream captured, boolean truncated) {
+        if (captured.size() == 0) {
+            return null;
+        }
+        String content = captured.toString(StandardCharsets.UTF_8);
+        return truncated ? content + "...(truncated)" : content;
+    }
+
     @Resource
     private CodecConfigurer codecConfigurer;
+
+    @Value("${full.access-log.enable:true}")
+    private boolean accessLogEnabled = true;
 
     /**
      * 打印日志
@@ -96,6 +110,9 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
             // TODO 芋艿：暂未实现
 
             // 方式三：打印到控制台，方便排查错误
+            if (!log.isInfoEnabled()) {
+                return null;
+            }
             try {
                 // UReport2 报表的请求，只在日志中脱敏凭据、忽略请求和响应体，不影响实际的请求
                 boolean ureport = isUReportRequest(gatewayLog.getRequestUrl());
@@ -107,21 +124,19 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
                 values.put("schema", gatewayLog.getSchema());
                 values.put("requestUrl", gatewayLog.getRequestUrl());
                 values.put("queryParams", maskIfUReport(ureport, gatewayLog.getQueryParams()).toSingleValueMap());
-                values.put("requestBody", ureport ? ignoreBody(gatewayLog.getRequestBody()) :
-                        JsonUtils.isJson(gatewayLog.getRequestBody()) ? // 保证 body 的展示好看
-                        JSONUtil.parse(gatewayLog.getRequestBody()) : gatewayLog.getRequestBody());
+                values.put("requestBody", ureport ? ignoreBody(gatewayLog.getRequestBody())
+                        : gatewayLog.getRequestBody());
                 values.put("requestHeaders", JsonUtils.toJsonString(maskIfUReport(ureport, gatewayLog.getRequestHeaders()).toSingleValueMap()));
                 values.put("userIp", gatewayLog.getUserIp());
-                values.put("responseBody", ureport ? ignoreBody(gatewayLog.getResponseBody()) :
-                        JsonUtils.isJson(gatewayLog.getResponseBody()) ? // 保证 body 的展示好看
-                        JSONUtil.parse(gatewayLog.getResponseBody()) : gatewayLog.getResponseBody());
+                values.put("responseBody", ureport ? ignoreBody(gatewayLog.getResponseBody())
+                        : gatewayLog.getResponseBody());
                 values.put("responseHeaders", gatewayLog.getResponseHeaders() != null ?
                         JsonUtils.toJsonString(maskIfUReport(ureport, gatewayLog.getResponseHeaders()).toSingleValueMap()) : null);
                 values.put("httpStatus", gatewayLog.getHttpStatus());
                 values.put("startTime", LocalDateTimeUtil.format(gatewayLog.getStartTime(), NORM_DATETIME_MS_FORMATTER));
                 values.put("endTime", LocalDateTimeUtil.format(gatewayLog.getEndTime(), NORM_DATETIME_MS_FORMATTER));
                 values.put("duration", gatewayLog.getDuration() != null ? gatewayLog.getDuration() + " ms" : null);
-                log.info("[writeAccessLog][网关日志：{}]", JsonUtils.toJsonPrettyString(values));
+                log.info("[writeAccessLog][网关日志：{}]", JsonUtils.toJsonString(values));
             } catch (Exception e) {
                 // 兜底处理，参见 https://gitee.com/zhijiantianya/yudao-cloud/issues/IC9A70
                 log.error("[writeAccessLog][打印网关日志时，发生异常]", e);
@@ -177,6 +192,9 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        if (!accessLogEnabled) {
+            return chain.filter(exchange);
+        }
         // 将 Request 中可以直接获取到的参数，设置到网关日志
         ServerHttpRequest request = exchange.getRequest();
         AccessLog gatewayLog = new AccessLog();
@@ -252,7 +270,6 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
             @Override
             public Mono<Void> writeWith(Publisher<? extends DataBuffer> body) {
                 if (body instanceof Flux) {
-                    DataBufferFactory bufferFactory = response.bufferFactory();
                     // 计算执行时间
                     gatewayLog.setEndTime(LocalDateTime.now());
                     gatewayLog.setDuration((int) (LocalDateTimeUtil.between(gatewayLog.getStartTime(),
@@ -268,15 +285,27 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
                     if (StringUtils.isNotBlank(originalResponseContentType)
                             && originalResponseContentType.contains("application/json")) {
                         Flux<? extends DataBuffer> fluxBody = Flux.from(body);
-                        return super.writeWith(fluxBody.buffer().map(dataBuffers -> {
-                            // 设置 response body 到网关日志
-                            byte[] content = readContent(dataBuffers);
-                            String responseResult = new String(content, StandardCharsets.UTF_8);
-                            gatewayLog.setResponseBody(responseResult);
-
-                            // 响应
-                            return bufferFactory.wrap(content);
-                        }));
+                        // 边转发边采样响应体，避免 join 整个响应后再拷贝一份
+                        ByteArrayOutputStream captured = new ByteArrayOutputStream();
+                        boolean[] truncated = {false};
+                        return super.writeWith(fluxBody.doOnNext(dataBuffer -> {
+                            int remaining = MAX_RESPONSE_BODY_LOG_BYTES - captured.size();
+                            if (remaining <= 0) {
+                                truncated[0] = true;
+                                return;
+                            }
+                            int readable = dataBuffer.readableByteCount();
+                            int toCopy = Math.min(readable, remaining);
+                            if (toCopy > 0) {
+                                byte[] bytes = new byte[toCopy];
+                                dataBuffer.asByteBuffer(dataBuffer.readPosition(), toCopy).get(bytes);
+                                captured.write(bytes, 0, toCopy);
+                            }
+                            if (toCopy < readable) {
+                                truncated[0] = true;
+                            }
+                        }).doOnComplete(() -> gatewayLog.setResponseBody(
+                                decodeResponseBody(captured, truncated[0]))));
                     }
                 }
                 // if body is not a flux. never got there.
@@ -321,16 +350,5 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
     }
 
     // ========== 参考 ModifyResponseBodyGatewayFilterFactory 中的方法 ==========
-
-    private byte[] readContent(List<? extends DataBuffer> dataBuffers) {
-        // 合并多个流集合，解决返回体分段传输
-        DataBufferFactory dataBufferFactory = new DefaultDataBufferFactory();
-        DataBuffer join = dataBufferFactory.join(dataBuffers);
-        byte[] content = new byte[join.readableByteCount()];
-        join.read(content);
-        // 释放掉内存
-        DataBufferUtils.release(join);
-        return content;
-    }
 
 }

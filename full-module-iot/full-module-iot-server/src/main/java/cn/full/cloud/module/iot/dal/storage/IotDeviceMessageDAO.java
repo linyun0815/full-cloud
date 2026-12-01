@@ -4,7 +4,7 @@ import cn.full.cloud.framework.common.pojo.PageResult;
 import cn.full.cloud.module.iot.controller.admin.device.vo.message.IotDeviceMessagePageReqVO;
 import cn.full.cloud.module.iot.dal.dataobject.device.IotDeviceMessageDO;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.sql.Timestamp;
 import java.util.*;
 

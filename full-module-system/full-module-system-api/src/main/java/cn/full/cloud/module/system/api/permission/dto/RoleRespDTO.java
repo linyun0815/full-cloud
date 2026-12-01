@@ -1,12 +1,12 @@
 package cn.full.cloud.module.system.api.permission.dto;
 
-import cn.full.cloud.framework.common.enums.CommonStatusEnum;
 import lombok.Data;
 
 /**
  * 角色 Response DTO
  *
- * @author 芋道源码
+ * 字段使用原始类型，减少高频 RPC 返回中的 Long/Integer 包装对象；
+ * 保持 POJO 形态是因为实测 Jackson 3 反序列化 record 明显慢于 POJO，而 RPC 消费方会频繁反序列化。
  */
 @Data
 public class RoleRespDTO {
@@ -14,24 +14,26 @@ public class RoleRespDTO {
     /**
      * 角色编号
      */
-    private Long id;
+    private long id;
+
     /**
      * 角色名称
      */
     private String name;
+
     /**
      * 角色编码
      */
     private String code;
+
     /**
      * 显示顺序
      */
-    private Integer sort;
+    private int sort;
+
     /**
      * 角色状态
-     *
-     * 枚举 {@link CommonStatusEnum}
      */
-    private Integer status;
+    private int status;
 
 }

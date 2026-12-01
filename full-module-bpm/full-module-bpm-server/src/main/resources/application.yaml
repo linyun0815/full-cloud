@@ -1,4 +1,12 @@
 spring:
+  threads:
+    virtual:
+      enabled: true
+  task:
+    execution:
+      simple:
+        concurrency-limit: 128
+        reject-tasks-when-limit-reached: false
   application:
     name: bpm-server
 
@@ -32,6 +40,8 @@ spring:
       time-to-live: 1h # 设置过期时间为 1 小时
 
 server:
+  tomcat:
+    max-connections: 512
   port: 48083
 
 logging:

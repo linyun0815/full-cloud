@@ -85,46 +85,23 @@ public class GlobalExceptionHandler {
      * @return 通用返回
      */
     public CommonResult<?> allExceptionHandler(HttpServletRequest request, Throwable ex) {
-        if (ex instanceof MissingServletRequestParameterException) {
-            return missingServletRequestParameterExceptionHandler((MissingServletRequestParameterException) ex);
-        }
-        if (ex instanceof MethodArgumentTypeMismatchException) {
-            return methodArgumentTypeMismatchExceptionHandler((MethodArgumentTypeMismatchException) ex);
-        }
-        if (ex instanceof MethodArgumentNotValidException) {
-            return methodArgumentNotValidExceptionExceptionHandler((MethodArgumentNotValidException) ex);
-        }
-        if (ex instanceof BindException) {
-            return bindExceptionHandler((BindException) ex);
-        }
-        if (ex instanceof ConstraintViolationException) {
-            return constraintViolationExceptionHandler((ConstraintViolationException) ex);
-        }
-        if (ex instanceof ValidationException) {
-            return validationException((ValidationException) ex);
-        }
-        if (ex instanceof MaxUploadSizeExceededException) {
-            return maxUploadSizeExceededExceptionHandler((MaxUploadSizeExceededException) ex);
-        }
-        if (ex instanceof NoHandlerFoundException) {
-            return noHandlerFoundExceptionHandler((NoHandlerFoundException) ex);
-        }
-        if (ex instanceof NoResourceFoundException) {
-            return noResourceFoundExceptionHandler(request, (NoResourceFoundException) ex);
-        }
-        if (ex instanceof HttpRequestMethodNotSupportedException) {
-            return httpRequestMethodNotSupportedExceptionHandler((HttpRequestMethodNotSupportedException) ex);
-        }
-        if (ex instanceof HttpMediaTypeNotSupportedException) {
-            return httpMediaTypeNotSupportedExceptionHandler((HttpMediaTypeNotSupportedException) ex);
-        }
-        if (ex instanceof ServiceException) {
-            return serviceExceptionHandler((ServiceException) ex);
-        }
-        if (ex instanceof AccessDeniedException) {
-            return accessDeniedExceptionHandler(request, (AccessDeniedException) ex);
-        }
-        return defaultExceptionHandler(request, ex);
+        return switch (ex) {
+            case null -> defaultExceptionHandler(request, null);
+            case MissingServletRequestParameterException e -> missingServletRequestParameterExceptionHandler(e);
+            case MethodArgumentTypeMismatchException e -> methodArgumentTypeMismatchExceptionHandler(e);
+            case MethodArgumentNotValidException e -> methodArgumentNotValidExceptionExceptionHandler(e);
+            case BindException e -> bindExceptionHandler(e);
+            case ConstraintViolationException e -> constraintViolationExceptionHandler(e);
+            case ValidationException e -> validationException(e);
+            case MaxUploadSizeExceededException e -> maxUploadSizeExceededExceptionHandler(e);
+            case NoHandlerFoundException e -> noHandlerFoundExceptionHandler(e);
+            case NoResourceFoundException e -> noResourceFoundExceptionHandler(request, e);
+            case HttpRequestMethodNotSupportedException e -> httpRequestMethodNotSupportedExceptionHandler(e);
+            case HttpMediaTypeNotSupportedException e -> httpMediaTypeNotSupportedExceptionHandler(e);
+            case ServiceException e -> serviceExceptionHandler(e);
+            case AccessDeniedException e -> accessDeniedExceptionHandler(request, e);
+            default -> defaultExceptionHandler(request, ex);
+        };
     }
 
     /**

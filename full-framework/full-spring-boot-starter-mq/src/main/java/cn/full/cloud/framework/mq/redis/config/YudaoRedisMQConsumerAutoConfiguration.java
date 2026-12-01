@@ -10,11 +10,13 @@ import cn.full.cloud.framework.mq.redis.core.job.RedisStreamMessageCleanupJob;
 import cn.full.cloud.framework.mq.redis.core.pubsub.AbstractRedisChannelMessageListener;
 import cn.full.cloud.framework.mq.redis.core.stream.AbstractRedisStreamMessageListener;
 import cn.full.cloud.framework.redis.config.YudaoRedisAutoConfiguration;
+import com.alibaba.ttl.TtlRunnable;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RedissonClient;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.task.SimpleAsyncTaskExecutor;
 import org.springframework.data.redis.connection.RedisServerCommands;
 import org.springframework.data.redis.connection.stream.Consumer;
 import org.springframework.data.redis.connection.stream.ObjectRecord;
@@ -98,9 +100,15 @@ public class YudaoRedisMQConsumerAutoConfiguration {
         checkRedisVersion(redisTemplate);
         // 第一步，创建 StreamMessageListenerContainer 容器
         // 创建 options 配置
+        // 使用带 TTL 上下文传递的虚拟线程执行器，避免每条消息新建平台线程
+        SimpleAsyncTaskExecutor executor = new SimpleAsyncTaskExecutor("redis-stream-");
+        executor.setVirtualThreads(true);
+        executor.setConcurrencyLimit(16);
+        executor.setTaskDecorator(TtlRunnable::get);
         StreamMessageListenerContainer.StreamMessageListenerContainerOptions<String, ObjectRecord<String, String>> containerOptions =
                 StreamMessageListenerContainer.StreamMessageListenerContainerOptions.builder()
                         .batchSize(10) // 一次性最多拉取多少条消息
+                        .executor(executor)
                         .targetType(String.class) // 目标类型。统一使用 String，通过自己封装的 AbstractStreamMessageListener 去反序列化
                         .build();
         // 创建 container 对象

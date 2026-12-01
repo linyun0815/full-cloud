@@ -7,7 +7,7 @@ import cn.full.cloud.module.iot.controller.admin.product.vo.category.IotProductC
 import cn.full.cloud.module.iot.dal.dataobject.product.IotProductCategoryDO;
 import org.apache.ibatis.annotations.Mapper;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.time.LocalDateTime;
 import java.util.List;
 

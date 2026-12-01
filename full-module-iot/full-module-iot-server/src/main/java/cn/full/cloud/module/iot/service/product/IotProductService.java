@@ -9,7 +9,7 @@ import cn.full.cloud.module.iot.controller.admin.product.vo.product.IotProductSc
 import cn.full.cloud.module.iot.dal.dataobject.product.IotProductDO;
 import jakarta.validation.Valid;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;

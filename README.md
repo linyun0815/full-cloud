@@ -162,7 +162,7 @@ full-cloud
 
 | 依赖 | 要求 | 说明 |
 | --- | --- | --- |
-| JDK | 25 | `java -version` 校验 |
+| JDK | 25 | `java -version` 校验；构建前确保 `JAVA_HOME` 指向 JDK 25 |
 | Maven | 3.8+ | 项目根目录已配置华为云、阿里云镜像 |
 | MySQL | 8.x | 默认库名 `ruoyi-vue-pro`，账号 `root/123456` |
 | Redis | 7.x | 默认 `127.0.0.1:6379`，`database=0` |
@@ -197,6 +197,12 @@ sql/mysql/quartz.sql          # Quartz 定时任务表
 同时需要在 Nacos 控制台创建命名空间 `dev`（命名空间 ID 填 `dev`），否则服务无法完成注册与配置拉取。
 
 ### 3.4 编译项目
+
+构建前请确认 `JAVA_HOME` 指向 JDK 25（Windows 上常见问题是 `JAVA_HOME` 仍指向 JDK 8，而 PATH 中的 `java` 已是 25，导致 Maven 用错 JDK）：
+
+```shell
+export JAVA_HOME=/path/to/jdk-25   # Windows PowerShell: $env:JAVA_HOME = "D:\IDE\JDK25"
+```
 
 在项目根目录执行：
 
@@ -259,23 +265,25 @@ mvn clean package -Dmaven.test.skip=true
 mvn clean package -pl full-gateway,full-module-system/full-module-system-server,full-module-infra/full-module-infra-server -am -Dmaven.test.skip=true
 ```
 
-产物位于各模块 `target/` 目录，例如 `full-gateway/target/full-gateway.jar`。各 `-server` 模块与 `full-gateway` 均自带 `Dockerfile`（基础镜像 `eclipse-temurin:25-jre`，默认 `-Xms512m -Xmx512m`），可直接用于构建镜像。
+产物位于各模块 `target/` 目录，例如 `full-gateway/target/full-gateway.jar`。各 `-server` 模块与 `full-gateway` 均自带 `Dockerfile`（基础镜像 `eclipse-temurin:25-jre`，默认 `-Xms512m -Xmx512m -XX:+UseCompactObjectHeaders -XX:+ExitOnOutOfMemoryError`）。2G 内存服务器请优先使用 `script/docker-compose` 中的小内存参数。
 
 ### 4.2 Docker Compose 部署（入门体验）
 
-编排文件位于 [script/docker-compose](script/docker-compose)，包含 `gateway + system-server + infra-server + Nginx + MySQL + Redis + 可选内置 Nacos`，详细说明见 [script/docker-compose/README.md](script/docker-compose/README.md)。
+编排文件位于 [script/docker-compose](script/docker-compose)，只包含 `gateway + system-server + infra-server`，复用服务器上已有的 Nacos、MySQL、Redis 与宿主机 Nginx，不启动内置中间件或前端容器。详细说明见 [script/docker-compose/README.md](script/docker-compose/README.md)。
 
 简要步骤：
 
 ```shell
-# 1. 源码根目录打包后端
+# 1. 源码根目录打包三个服务
 mvn clean package -pl full-gateway,full-module-system/full-module-system-server,full-module-infra/full-module-infra-server -am -Dmaven.test.skip=true
 
-# 2. 准备前端产物（独立仓库打包结果，包含 index.html）
-mkdir -p script/docker-compose/web/dist
-cp -R /path/to/前端打包产物/. script/docker-compose/web/dist/
+# 2. 按编排约定放置 jar（目录不存在则创建）
+mkdir -p script/docker-compose/gateway-server script/docker-compose/system-server script/docker-compose/infra-server
+cp full-gateway/target/full-gateway.jar script/docker-compose/gateway-server/
+cp full-module-system/full-module-system-server/target/full-module-system-server.jar script/docker-compose/system-server/
+cp full-module-infra/full-module-infra-server/target/full-module-infra-server.jar script/docker-compose/infra-server/
 
-# 3. 配置环境变量，至少替换数据库、Redis、Nacos 的示例密码
+# 3. 配置环境变量，至少替换 MySQL、Redis、Nacos 的示例地址与密码
 cd script/docker-compose
 cp .env.example .env
 
@@ -287,12 +295,12 @@ docker compose ps
 docker compose logs -f gateway system-server infra-server
 ```
 
-访问 `http://localhost:8080`（`WEB_PORT` 可调整）。注意事项：
+访问方式：网关只绑定 `127.0.0.1:48080`，由宿主机 Nginx 反向代理；本机验证可直接访问 `http://127.0.0.1:48080`。注意事项：
 
-- 前端 API 地址必须使用同源路径 `/admin-api`，不能写容器名或 `127.0.0.1:48080`
-- 内置 Nacos 仅用于本机体验；复用已有 Nacos 时清空 `COMPOSE_PROFILES`，并把 `NACOS_SERVER_ADDR` 改为容器内可访问的地址
-- `docker compose down` 保留数据卷；不要执行 `docker compose down -v`，否则 MySQL、Redis、Nacos 数据会全部丢失
-- SQL 只在首次启动（数据卷为空）时自动导入
+- 编排使用外部网络 `baota_net`（可通过 `SHARED_NETWORK` 改名），需提前 `docker network create baota_net` 或接入已有网络
+- Nacos、MySQL、Redis 不在编排内启动；`.env` 中的地址必须是容器网络内可访问的主机名（默认 `nacos:8848`、`mysql:3306`、`redis:6379`）
+- SQL 需提前在 MySQL 中导入，编排不会自动建库/导入
+- 2G 内存服务器请使用默认的小内存 JVM 参数；新增服务时按 `script/docker-compose/README.md` 核算 `mem_limit` 与堆/非堆预算
 
 ### 4.3 Jenkins 部署（单服务发布）
 
@@ -320,9 +328,11 @@ cd /work/projects/system-server
 # SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME=...
 # SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD=...
 
-# 启动
-set -a; . ./app.env; set +a
-nohup java -Xms512m -Xmx512m -jar full-module-system-server.jar > nohup.out 2>&1 &
+# 启动（2G 服务器建议使用小堆 + 紧凑对象头；内存充足时按服务调大）
+nohup java -Xms192m -Xmx288m -XX:MaxMetaspaceSize=160m -XX:MetaspaceSize=96m \
+  -XX:ReservedCodeCacheSize=48m -XX:MaxDirectMemorySize=64m -Xss512k \
+  -XX:ActiveProcessorCount=2 -XX:+UseSerialGC -XX:+UseCompactObjectHeaders \
+  -XX:+ExitOnOutOfMemoryError -jar full-module-system-server.jar > nohup.out 2>&1 &
 ```
 
 网关与其他服务同理，按服务名分目录部署即可。
@@ -332,7 +342,7 @@ nohup java -Xms512m -Xmx512m -jar full-module-system-server.jar > nohup.out 2>&1
 - 配置外置：数据库、Redis、Nacos 的地址与密码通过环境变量或 Nacos Data ID（`${spring.application.name}-prod.yaml`）注入，不要把生产密码提交到仓库。
 - 注册中心隔离：生产使用独立的 Nacos 命名空间或分组，避免与测试、IDE 本地服务互相发现。
 - 网关前置 Nginx：由 Nginx 负责 HTTPS、静态资源、`/admin-api`、`/app-api`、`/infra/ws` 反向代理（参考 [script/docker-compose/nginx/default.conf](script/docker-compose/nginx/default.conf)）。
-- JVM 与日志：按服务调整堆内存；日志默认写入 `${user.home}/logs/<服务名>.log`，建议接入日志采集。
+- JVM 与日志：按服务调整堆内存；Servlet 业务服务已默认启用虚拟线程（`spring.threads.virtual.enabled=true`），并由 `spring.task.execution.simple.concurrency-limit` 限制异步并发；JDK 25 的 `-XX:+UseCompactObjectHeaders` 可降低对象头开销。日志默认写入 `${user.home}/logs/<服务名>.log`，建议接入日志采集。
 - 监控：按需启用 Actuator、Spring Boot Admin、SkyWalking/OpenTelemetry、Sentinel 规则持久化。
 - 数据库：上线前备份，版本升级时手动执行对应升级 SQL；`sql/` 下按数据库类型提供独立脚本。
 - 灰度发布：网关使用 `grayLb://` 负载均衡，可通过 Nacos 实例 `metadata.version` 控制流量版本。

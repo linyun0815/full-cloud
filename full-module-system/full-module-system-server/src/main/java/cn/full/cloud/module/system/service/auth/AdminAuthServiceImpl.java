@@ -5,7 +5,6 @@ import cn.hutool.core.util.ObjectUtil;
 import cn.full.cloud.framework.common.enums.CommonStatusEnum;
 import cn.full.cloud.framework.common.enums.UserTypeEnum;
 import cn.full.cloud.framework.common.util.monitor.TracerUtils;
-import cn.full.cloud.framework.common.util.object.BeanUtils;
 import cn.full.cloud.framework.common.util.servlet.ServletUtils;
 import cn.full.cloud.framework.common.util.validation.ValidationUtils;
 import cn.full.cloud.framework.datapermission.core.annotation.DataPermission;
@@ -238,7 +237,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.createAccessToken(user.getId(), getUserType().getValue(),
                 OAuth2ClientConstants.CLIENT_ID_DEFAULT, null);
         // 构建返回结果
-        return BeanUtils.toBean(accessTokenDO, AuthLoginRespVO.class);
+        return AuthConvert.INSTANCE.convert(accessTokenDO);
     }
 
     private void validateUserStatus(AdminUserDO user, String username, LoginLogTypeEnum logType) {
@@ -251,7 +250,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     @Override
     public AuthLoginRespVO refreshToken(String refreshToken) {
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.refreshAccessToken(refreshToken, OAuth2ClientConstants.CLIENT_ID_DEFAULT);
-        return BeanUtils.toBean(accessTokenDO, AuthLoginRespVO.class);
+        return AuthConvert.INSTANCE.convert(accessTokenDO);
     }
 
     @Override

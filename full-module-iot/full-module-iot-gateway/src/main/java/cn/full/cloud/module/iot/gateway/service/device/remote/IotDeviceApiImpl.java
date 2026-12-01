@@ -62,7 +62,7 @@ public class IotDeviceApiImpl implements IotDeviceCommonApi {
                 .connectTimeout(rpc.getConnectTimeout())
                 .build();
         keepAliveRestTemplate = new RestTemplateBuilder()
-                .rootUri(rpc.getUrl())
+                .baseUri(rpc.getUrl())
                 .readTimeout(KEEP_ALIVE_READ_TIMEOUT)
                 .connectTimeout(KEEP_ALIVE_CONNECT_TIMEOUT)
                 .build();

@@ -11,6 +11,7 @@ import cn.full.cloud.module.trade.controller.app.brokerage.vo.user.AppBrokerageU
 import cn.full.cloud.module.trade.dal.dataobject.brokerage.BrokerageUserDO;
 import cn.full.cloud.module.trade.service.brokerage.bo.BrokerageWithdrawSummaryRespBO;
 import cn.full.cloud.module.trade.service.brokerage.bo.UserBrokerageSummaryRespBO;
+import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.factory.Mappers;
@@ -33,7 +34,10 @@ public interface BrokerageUserConvert {
 
     List<BrokerageUserRespVO> convertList(List<BrokerageUserDO> list);
 
-    PageResult<BrokerageUserRespVO> convertPage(PageResult<BrokerageUserDO> page, Map<Long, MemberUserRespDTO> userMap, Map<Long, Long> brokerageUserCountMap, Map<Long, UserBrokerageSummaryRespBO> userOrderSummaryMap);
+    PageResult<BrokerageUserRespVO> convertPage(PageResult<BrokerageUserDO> page,
+                                                @Context Map<Long, MemberUserRespDTO> userMap,
+                                                @Context Map<Long, Long> brokerageUserCountMap,
+                                                @Context Map<Long, UserBrokerageSummaryRespBO> userOrderSummaryMap);
 
     default PageResult<BrokerageUserRespVO> convertPage(PageResult<BrokerageUserDO> pageResult,
                                                         Map<Long, MemberUserRespDTO> userMap,

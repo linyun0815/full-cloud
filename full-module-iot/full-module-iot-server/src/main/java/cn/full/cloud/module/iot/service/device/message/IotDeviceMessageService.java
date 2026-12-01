@@ -9,7 +9,7 @@ import cn.full.cloud.module.iot.dal.dataobject.device.IotDeviceDO;
 import cn.full.cloud.module.iot.dal.dataobject.device.IotDeviceMessageDO;
 import jakarta.validation.constraints.NotNull;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.time.LocalDateTime;
 import java.util.List;
 

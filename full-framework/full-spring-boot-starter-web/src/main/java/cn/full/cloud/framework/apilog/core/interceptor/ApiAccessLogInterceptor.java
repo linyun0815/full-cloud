@@ -19,6 +19,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 
 /**
@@ -34,6 +35,11 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
     public static final String ATTRIBUTE_HANDLER_METHOD = "HANDLER_METHOD";
 
     private static final String ATTRIBUTE_STOP_WATCH = "ApiAccessLogInterceptor.StopWatch";
+
+    /**
+     * Controller 方法所在源码行号缓存，避免每次请求都读取并扫描源码文件
+     */
+    private static final Map<Method, Integer> METHOD_LINE_CACHE = new ConcurrentHashMap<>();
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
@@ -86,6 +92,19 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
             return;
         }
         Method method = handlerMethod.getMethod();
+        Integer lineNumber = METHOD_LINE_CACHE.computeIfAbsent(method, this::findMethodLine);
+        if (lineNumber < 0) {
+            return;
+        }
+        Class<?> clazz = method.getDeclaringClass();
+        // 打印结果
+        System.out.printf("\tController 方法路径：%s(%s.java:%d)\n", clazz.getName(), clazz.getSimpleName(), lineNumber);
+    }
+
+    /**
+     * 查找方法在源码中的行号；找不到或读取失败时返回 -1
+     */
+    private int findMethodLine(Method method) {
         Class<?> clazz = method.getDeclaringClass();
         try {
             // 获取 method 的 lineNumber
@@ -96,13 +115,10 @@ public class ApiAccessLogInterceptor implements HandlerInterceptor {
                     .filter(i -> clazzContents.get(i).contains(" " + method.getName() + "(")) // 简单匹配，不考虑方法重名
                     .mapToObj(i -> i + 1) // 行号从 1 开始
                     .findFirst();
-            if (!lineNumber.isPresent()) {
-                return;
-            }
-            // 打印结果
-            System.out.printf("\tController 方法路径：%s(%s.java:%d)\n", clazz.getName(), clazz.getSimpleName(), lineNumber.get());
+            return lineNumber.orElse(-1);
         } catch (Exception ignore) {
             // 忽略异常。原因：仅仅打印，非重要逻辑
+            return -1;
         }
     }
 

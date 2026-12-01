@@ -7,6 +7,7 @@ import cn.full.cloud.module.system.controller.admin.permission.vo.menu.MenuListR
 import cn.full.cloud.module.system.controller.admin.permission.vo.menu.MenuRespVO;
 import cn.full.cloud.module.system.controller.admin.permission.vo.menu.MenuSaveVO;
 import cn.full.cloud.module.system.controller.admin.permission.vo.menu.MenuSimpleRespVO;
+import cn.full.cloud.module.system.convert.permission.MenuConvert;
 import cn.full.cloud.module.system.dal.dataobject.permission.MenuDO;
 import cn.full.cloud.module.system.service.permission.MenuService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -72,7 +73,7 @@ public class MenuController {
     public CommonResult<List<MenuRespVO>> getMenuList(MenuListReqVO reqVO) {
         List<MenuDO> list = menuService.getMenuListByTenant(reqVO);
         list.sort(Comparator.comparing(MenuDO::getSort));
-        return success(BeanUtils.toBean(list, MenuRespVO.class));
+        return success(MenuConvert.INSTANCE.convertList(list));
     }
 
     @GetMapping({"/list-all-simple", "simple-list"})
@@ -91,7 +92,7 @@ public class MenuController {
     @PreAuthorize("@ss.hasPermission('system:menu:query')")
     public CommonResult<MenuRespVO> getMenu(@RequestParam("id") Long id) {
         MenuDO menu = menuService.getMenu(id);
-        return success(BeanUtils.toBean(menu, MenuRespVO.class));
+        return success(MenuConvert.INSTANCE.convert(menu));
     }
 
 }

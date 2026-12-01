@@ -11,6 +11,7 @@ import cn.full.cloud.module.system.controller.admin.dict.vo.data.DictDataPageReq
 import cn.full.cloud.module.system.controller.admin.dict.vo.data.DictDataRespVO;
 import cn.full.cloud.module.system.controller.admin.dict.vo.data.DictDataSaveReqVO;
 import cn.full.cloud.module.system.controller.admin.dict.vo.data.DictDataSimpleRespVO;
+import cn.full.cloud.module.system.convert.dict.DictDataConvert;
 import cn.full.cloud.module.system.dal.dataobject.dict.DictDataDO;
 import cn.full.cloud.module.system.service.dict.DictDataService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -78,7 +79,7 @@ public class DictDataController {
     public CommonResult<List<DictDataSimpleRespVO>> getSimpleDictDataList() {
         List<DictDataDO> list = dictDataService.getDictDataList(
                 CommonStatusEnum.ENABLE.getStatus(), null);
-        return success(BeanUtils.toBean(list, DictDataSimpleRespVO.class));
+        return success(DictDataConvert.INSTANCE.convertList(list));
     }
 
     @GetMapping("/page")

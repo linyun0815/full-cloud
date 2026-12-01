@@ -45,16 +45,19 @@ script/docker-compose
 
 | 服务 | 堆内存 | 元空间 / 代码缓存 / 直接内存上限 | 容器内存上限 |
 | --- | --- | --- | --- |
-| `gateway` | 128m ~ 256m | 160m / 48m / 96m | 512m |
-| `system-server` | 192m ~ 320m | 192m / 64m / 96m | 640m |
-| `infra-server` | 192m ~ 320m | 192m / 64m / 96m | 640m |
+| `gateway` | 128m ~ 256m | 96m / 48m / 64m | 512m |
+| `system-server` | 192m ~ 288m | 160m / 48m / 64m | 640m |
+| `infra-server` | 192m ~ 288m | 160m / 48m / 64m | 640m |
 
 三个容器合计上限约 1.75G，正常运行时约 1.1G ~ 1.5G（本地实测网关空载常驻内存约 200m）。统一附加的参数：
 
 - `-XX:ActiveProcessorCount=2`：不按宿主机全部 CPU 核数创建 GC、Netty 和线程池线程，减少线程栈占用
 - `-XX:+UseSerialGC`：小堆下比 G1 占用更少的线程和 native 内存
+- `-XX:+UseCompactObjectHeaders`：JDK 25 的紧凑对象头，实测可把代表性 DTO 对象图的保留堆降低约 12%，与原始类型字段结合可降低约 22%
 - `-XX:+ExitOnOutOfMemoryError`：内存溢出时直接退出并由 `restart` 策略重启，避免进程半死不活
 - `memswap_limit` 与 `mem_limit` 相同：容器不占用 swap，内存超限时只杀容器，不会把宿主机拖入 swap 假死
+
+Servlet 业务服务已在各自 `application.yaml` 启用 `spring.threads.virtual.enabled=true`，并用 `spring.task.execution.simple.concurrency-limit=128` 限制异步任务并发（该上限在正常流量下不会触发；达到上限时默认阻塞提交线程，128 是防止极端情况无限膨胀的安全阀）；网关是 WebFlux，不启用虚拟线程。
 
 内存充足（例如服务器可用内存 6G 以上）时，再通过 `.env` 调整：
 
