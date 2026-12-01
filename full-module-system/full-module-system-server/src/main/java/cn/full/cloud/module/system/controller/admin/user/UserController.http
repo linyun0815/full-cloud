@@ -8,4 +8,4 @@ tenant-id: {{adminTenantId}}
 GET {{baseUrl}}/system/user/page?pageNo=1&pageSize=10
 Authorization: Bearer {{token}}
 tenant-id: {{adminTenantId}}
-visit-tenant-id: 122
+visit-tenant-id: 2
