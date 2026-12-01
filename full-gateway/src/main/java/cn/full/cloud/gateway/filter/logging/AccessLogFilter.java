@@ -164,13 +164,18 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
         return StrUtil.isEmpty(body) ? body : IGNORED_BODY;
     }
 
+    private static MultiValueMap<String, String> toMultiValueMap(HttpHeaders headers) {
+        MultiValueMap<String, String> multiValueMap = new LinkedMultiValueMap<>();
+        headers.forEach(multiValueMap::addAll);
+        return multiValueMap;
+    }
+
     @Override
     public int getOrder() {
         return Ordered.HIGHEST_PRECEDENCE;
     }
 
     @Override
-    @SuppressWarnings("removal")
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         // 将 Request 中可以直接获取到的参数，设置到网关日志
         ServerHttpRequest request = exchange.getRequest();
@@ -180,7 +185,7 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
         gatewayLog.setRequestMethod(request.getMethod().name());
         gatewayLog.setRequestUrl(request.getURI().getRawPath());
         gatewayLog.setQueryParams(request.getQueryParams());
-        gatewayLog.setRequestHeaders(request.getHeaders().asMultiValueMap());
+        gatewayLog.setRequestHeaders(toMultiValueMap(request.getHeaders()));
         gatewayLog.setStartTime(LocalDateTime.now());
         gatewayLog.setUserIp(WebFrameworkUtils.getClientIP(exchange));
 
@@ -255,7 +260,7 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
                     // 设置其它字段
                     gatewayLog.setUserId(SecurityFrameworkUtils.getLoginUserId(exchange));
                     gatewayLog.setUserType(SecurityFrameworkUtils.getLoginUserType(exchange));
-                    gatewayLog.setResponseHeaders(response.getHeaders().asMultiValueMap());
+                    gatewayLog.setResponseHeaders(toMultiValueMap(response.getHeaders()));
                     gatewayLog.setHttpStatus((HttpStatus) response.getStatusCode());
 
                     // 获取响应类型，如果是 json 就打印

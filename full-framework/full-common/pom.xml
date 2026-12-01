@@ -62,6 +62,12 @@
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <scope>provided</scope> <!-- 设置为 provided，主要是 PageParam 使用到 -->
         </dependency>
+        <dependency>
+            <!-- DTO/PageParam 上使用了 @Schema 注解，需以 compile 作用域传递给下游模块，
+                 否则消费方编译时会因找不到 Schema$RequiredMode 而告警 -->
+            <groupId>io.swagger.core.v3</groupId>
+            <artifactId>swagger-annotations-jakarta</artifactId>
+        </dependency>
 
         <!-- RPC 远程调用相关 -->
         <dependency>

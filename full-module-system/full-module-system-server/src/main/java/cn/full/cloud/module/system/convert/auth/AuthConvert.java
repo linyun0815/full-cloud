@@ -5,16 +5,15 @@ import cn.hutool.core.util.ObjUtil;
 import cn.full.cloud.framework.common.util.object.BeanUtils;
 import cn.full.cloud.module.system.api.sms.dto.code.SmsCodeSendReqDTO;
 import cn.full.cloud.module.system.api.sms.dto.code.SmsCodeUseReqDTO;
-import cn.full.cloud.module.system.api.social.dto.SocialUserBindReqDTO;
 import cn.full.cloud.module.system.controller.admin.auth.vo.AuthPermissionInfoRespVO;
 import cn.full.cloud.module.system.controller.admin.auth.vo.AuthSmsLoginReqVO;
 import cn.full.cloud.module.system.controller.admin.auth.vo.AuthSmsSendReqVO;
-import cn.full.cloud.module.system.controller.admin.auth.vo.AuthSocialLoginReqVO;
 import cn.full.cloud.module.system.dal.dataobject.permission.MenuDO;
 import cn.full.cloud.module.system.dal.dataobject.permission.RoleDO;
 import cn.full.cloud.module.system.dal.dataobject.user.AdminUserDO;
 import cn.full.cloud.module.system.enums.permission.MenuTypeEnum;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 import org.slf4j.LoggerFactory;
 
@@ -79,8 +78,7 @@ public interface AuthConvert {
         return filterList(treeNodeMap.values(), node -> ID_ROOT.equals(node.getParentId()));
     }
 
-    SocialUserBindReqDTO convert(Long userId, Integer userType, AuthSocialLoginReqVO reqVO);
-
+    @Mapping(target = "createIp", ignore = true) // 由调用方设置
     SmsCodeSendReqDTO convert(AuthSmsSendReqVO reqVO);
 
     SmsCodeUseReqDTO convert(AuthSmsLoginReqVO reqVO, Integer scene, String usedIp);
