@@ -793,12 +793,7 @@
         "system_tenant_package": "050eb0407c2b8ef4635149d3077590e4ba85b34e91ea3b27a27ef997a00a0acd",
         "system_user_post": "786ee00053d63c89e716d56b79c8f8df693ec94c7b149c89e64e2e03c1808824",
         "system_user_role": "b9bd7191db188d51618f8616c77af2b01f487e5f47f110421196e6658b2120c2",
-        "system_users": "951b7c5ce903cbe9e381a70239ec50cb7e7d0e5690f96ead4b6f30720904f58e",
-        "yudao_demo01_contact": "257aa98f877be817ef2bdb9fb49957936a05f55c714a77f5dae6933c78640edb",
-        "yudao_demo02_category": "226eea9abbc37c86fd5662fc98a3782d69146750701551aa390fcaf1034d0954",
-        "yudao_demo03_course": "d630057cd44807257019c7bc473ba0706042f513f676b523304e669349ee7c4b",
-        "yudao_demo03_grade": "fc2f81b0e11e6d0851d45c855a9d38826e4c9ba56b8fa98bdd607c3681460816",
-        "yudao_demo03_student": "daaa17a897e866ea71886084051b5bad3b43179b9a114024b7f5d0710cfc3bba"
+        "system_users": "951b7c5ce903cbe9e381a70239ec50cb7e7d0e5690f96ead4b6f30720904f58e"
       },
       "updated_at": "2026-11-25T11:32:39+08:00"
     },

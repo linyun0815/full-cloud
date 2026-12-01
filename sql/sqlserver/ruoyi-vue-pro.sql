@@ -7016,7 +7016,6 @@ INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon
 GO
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (82, N'获得 Redis Key 列表', N'infra:redis:get-key-list', 3, 2, 17, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2021-01-26 01:02:52', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (83, N'代码生成案例', N'', 1, 1, 2, N'demo', N'ep:aim', N'infra/testDemo/index', NULL, 0, N'1', N'1', N'1', N'', N'2021-02-06 12:42:49', N'1', N'2026-08-14 01:49:42', N'0')
 GO
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (84, N'任务触发', N'infra:job:trigger', 3, 8, 14, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2021-02-07 13:03:10', N'', N'2026-08-14 01:49:42', N'0')
 GO
@@ -7908,45 +7907,25 @@ INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon
 GO
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (535, N'三方用户', N'system:social-user:query', 2, 2, 529, N'user', N'ep:avatar', N'system/social/user/index.vue', N'SocialUser', 0, N'1', N'1', N'1', N'1', N'2023-11-04 14:01:05', N'1', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (536, N'主子表（内嵌）', N'', 2, 12, 83, N'demo03-inner', N'fa:power-off', N'infra/demo/demo03/inner/index', N'Demo03StudentInner', 0, N'1', N'1', N'1', N'', N'2023-11-13 04:39:51', N'1', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (537, N'单表（增删改查）', N'', 2, 1, 83, N'demo01-contact', N'ep:bicycle', N'infra/demo/demo01/index', N'Demo01Contact', 0, N'1', N'1', N'1', N'', N'2023-11-15 14:42:30', N'1', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (538, N'示例联系人查询', N'infra:demo01-contact:query', 3, 1, 537, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-15 14:42:30', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (539, N'示例联系人创建', N'infra:demo01-contact:create', 3, 2, 537, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-15 14:42:30', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (540, N'示例联系人更新', N'infra:demo01-contact:update', 3, 3, 537, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-15 14:42:30', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (541, N'示例联系人删除', N'infra:demo01-contact:delete', 3, 4, 537, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-15 14:42:30', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (542, N'示例联系人导出', N'infra:demo01-contact:export', 3, 5, 537, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-15 14:42:30', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (543, N'树表（增删改查）', N'', 2, 2, 83, N'demo02-category', N'fa:tree', N'infra/demo/demo02/index', N'Demo02Category', 0, N'1', N'1', N'1', N'', N'2023-11-16 12:18:27', N'1', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (544, N'示例分类查询', N'infra:demo02-category:query', 3, 1, 543, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-16 12:18:27', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (545, N'示例分类创建', N'infra:demo02-category:create', 3, 2, 543, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-16 12:18:27', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (546, N'示例分类更新', N'infra:demo02-category:update', 3, 3, 543, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-16 12:18:27', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (547, N'示例分类删除', N'infra:demo02-category:delete', 3, 4, 543, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-16 12:18:27', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (548, N'示例分类导出', N'infra:demo02-category:export', 3, 5, 543, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-16 12:18:27', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (549, N'主子表（标准）', N'', 2, 10, 83, N'demo03-normal', N'fa:battery-3', N'infra/demo/demo03/normal/index', N'Demo03StudentNormal', 0, N'1', N'1', N'1', N'', N'2023-11-16 12:53:37', N'1', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (550, N'学生查询', N'infra:demo03-student:query', 3, 1, 549, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-16 12:53:37', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (551, N'学生创建', N'infra:demo03-student:create', 3, 2, 549, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-16 12:53:37', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (552, N'学生更新', N'infra:demo03-student:update', 3, 3, 549, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-16 12:53:37', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (553, N'学生删除', N'infra:demo03-student:delete', 3, 4, 549, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-16 12:53:37', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (554, N'学生导出', N'infra:demo03-student:export', 3, 5, 549, N'', N'', N'', NULL, 0, N'1', N'1', N'1', N'', N'2023-11-16 12:53:37', N'', N'2026-08-14 01:49:42', N'0')
 GO
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (555, N'主子表（ERP）', N'', 2, 11, 83, N'demo03-erp', N'ep:calendar', N'infra/demo/demo03/erp/index', N'Demo03StudentERP', 0, N'1', N'1', N'1', N'', N'2023-11-16 15:50:59', N'1', N'2026-08-14 01:49:42', N'0')
 GO
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (556, N'客户公海配置', N'', 2, 0, 564, N'customer-pool-config', N'ep:data-analysis', N'crm/customer/poolConfig/index', N'CrmCustomerPoolConfig', 0, N'1', N'1', N'1', N'', N'2023-11-18 13:33:31', N'1', N'2026-08-14 01:49:42', N'0')
 GO
@@ -13348,7 +13327,6 @@ INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, update
 GO
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2028, 2, 82, N'1', N'2023-01-25 08:42:52', N'1', N'2026-08-14 01:49:42', N'0', 1)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2029, 2, 83, N'1', N'2023-01-25 08:42:52', N'1', N'2026-08-14 01:49:42', N'0', 1)
 GO
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2034, 2, 84, N'1', N'2023-01-25 08:42:52', N'1', N'2026-08-14 01:49:42', N'0', 1)
 GO
@@ -13646,7 +13624,6 @@ INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, update
 GO
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3010, 109, 82, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3011, 109, 83, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3012, 109, 84, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
@@ -13692,45 +13669,25 @@ INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, update
 GO
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3034, 109, 20, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3035, 109, 536, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3036, 109, 537, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3037, 109, 538, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3038, 109, 539, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3039, 109, 540, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3040, 109, 541, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3041, 109, 542, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3042, 109, 543, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3043, 109, 544, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3044, 109, 545, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3045, 109, 546, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3046, 109, 547, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3047, 109, 548, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3048, 109, 549, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3049, 109, 550, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3050, 109, 551, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3051, 109, 552, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3052, 109, 553, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3053, 109, 554, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3054, 109, 555, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3055, 109, 187, N'1', N'2023-12-02 23:41:02', N'1', N'2026-08-14 01:49:42', N'0', 121)
 GO
@@ -14340,7 +14297,6 @@ INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, update
 GO
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6407, 111, 82, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6408, 111, 83, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6409, 111, 84, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
@@ -14696,45 +14652,25 @@ INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, update
 GO
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6585, 111, 922, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6586, 111, 536, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6587, 111, 537, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6588, 111, 538, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6589, 111, 539, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6590, 111, 540, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6591, 111, 541, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6592, 111, 542, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6593, 111, 543, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6594, 111, 544, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6595, 111, 545, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6596, 111, 546, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6597, 111, 547, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6598, 111, 548, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6599, 111, 549, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6600, 111, 550, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6601, 111, 551, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6602, 111, 552, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6603, 111, 553, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6604, 111, 554, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6605, 111, 555, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6606, 111, 565, N'1', N'2026-06-01 23:29:35', N'1', N'2026-08-14 01:49:42', N'0', 122)
 GO
@@ -17555,7 +17491,7 @@ BEGIN TRANSACTION
 GO
 SET IDENTITY_INSERT system_tenant_package ON
 GO
-INSERT INTO system_tenant_package (id, name, status, remark, menu_ids, creator, create_time, updater, update_time, deleted) VALUES (111, N'普通套餐', 0, N'小功能', N'[1, 2, 3, 53, 54, 55, 56, 57, 58, 59, 60, 61, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 114, 115, 116, 117, 4, 5, 6, 118, 7, 119, 120, 121, 10, 122, 11, 123, 124, 14, 125, 15, 126, 16, 127, 17, 128, 349, 18, 129, 130, 19, 131, 20, 132, 133, 134, 135, 136, 137, 141, 142, 143, 747, 748, 147, 749, 750, 751, 752, 753, 754, 148, 755, 149, 150, 756, 151, 757, 152, 758, 153, 759, 154, 760, 155, 761, 762, 156, 157, 763, 158, 764, 765, 160, 766, 161, 767, 162, 768, 163, 164, 165, 772, 773, 166, 167, 168, 778, 169, 779, 170, 780, 171, 781, 172, 173, 174, 175, 176, 177, 178, 789, 179, 790, 180, 181, 182, 183, 184, 185, 186, 187, 188, 373, 189, 190, 191, 192, 193, 374, 375, 376, 195, 196, 197, 377, 198, 378, 199, 379, 200, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 450, 451, 921, 922, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 565, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 583, 36, 584, 37, 585, 38, 586, 39, 587, 40, 588, 41, 589, 42, 590, 591, 592, 593]', N'1', N'2022-02-22 00:54:00', N'1', N'2026-08-14 01:49:42', N'0')
+INSERT INTO system_tenant_package (id, name, status, remark, menu_ids, creator, create_time, updater, update_time, deleted) VALUES (111, N'普通套餐', 0, N'小功能', N'[1, 2, 3, 53, 54, 55, 56, 57, 58, 59, 60, 61, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 114, 115, 116, 117, 4, 5, 6, 118, 7, 119, 120, 121, 10, 122, 11, 123, 124, 14, 125, 15, 126, 16, 127, 17, 128, 349, 18, 129, 130, 19, 131, 20, 132, 133, 134, 135, 136, 137, 141, 142, 143, 747, 748, 147, 749, 750, 751, 752, 753, 754, 148, 755, 149, 150, 756, 151, 757, 152, 758, 153, 759, 154, 760, 155, 761, 762, 156, 157, 763, 158, 764, 765, 160, 766, 161, 767, 162, 768, 163, 164, 165, 772, 773, 166, 167, 168, 778, 169, 779, 170, 780, 171, 781, 172, 173, 174, 175, 176, 177, 178, 789, 179, 790, 180, 181, 182, 183, 184, 185, 186, 187, 188, 373, 189, 190, 191, 192, 193, 374, 375, 376, 195, 196, 197, 377, 198, 378, 199, 379, 200, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 450, 451, 921, 922, 565, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 583, 36, 584, 37, 585, 38, 586, 39, 587, 40, 588, 41, 589, 42, 590, 591, 592, 593]', N'1', N'2022-02-22 00:54:00', N'1', N'2026-08-14 01:49:42', N'0')
 GO
 INSERT INTO system_tenant_package (id, name, status, remark, menu_ids, creator, create_time, updater, update_time, deleted) VALUES (113, N'测试套餐（啥都没有）', 0, N'', N'[348, 194, 347]', N'1', N'2026-06-01 23:22:39', N'1', N'2026-08-14 01:49:42', N'0')
 GO
@@ -18070,624 +18006,6 @@ GO
 INSERT INTO system_users (id, username, password, nickname, remark, dept_id, post_ids, email, mobile, sex, avatar, status, login_ip, login_date, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (240, N'hrmteam', N'$2a$04$JedFPcbQWaOf1OM4IrVbgeNnefdSuz4F.ktffitOu5ZGIA01fdZmm', N'HRM团队负责人', N'本地团队工作台演示账号', 103, N'[]', N'', N'', 1, N'', 0, N'0:0:0:0:0:0:0:1', N'2026-08-01 13:28:58', N'1', N'2026-08-01 11:56:19', NULL, N'2026-08-01 13:28:58', N'0', 1)
 GO
 SET IDENTITY_INSERT system_users OFF
-GO
-COMMIT
-GO
--- @formatter:on
--- ----------------------------
--- Table structure for yudao_demo01_contact
--- ----------------------------
-DROP TABLE IF EXISTS yudao_demo01_contact
-GO
-CREATE TABLE yudao_demo01_contact (
-    id bigint NOT NULL PRIMARY KEY IDENTITY,
-    name nvarchar(100) DEFAULT '' NOT NULL,
-    sex smallint  NOT NULL,
-    birthday datetime2  NOT NULL,
-    description nvarchar(255)  NOT NULL,
-    avatar nvarchar(512) DEFAULT NULL NULL,
-    creator nvarchar(64) DEFAULT '' NULL,
-    create_time datetime2 DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updater nvarchar(64) DEFAULT '' NULL,
-    update_time datetime2 DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    deleted bit DEFAULT 0 NOT NULL,
-    tenant_id bigint DEFAULT 0 NOT NULL
-)
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact',
-    'COLUMN', N'id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'名字',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact',
-    'COLUMN', N'name'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'性别',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact',
-    'COLUMN', N'sex'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'出生年',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact',
-    'COLUMN', N'birthday'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'简介',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact',
-    'COLUMN', N'description'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'头像',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact',
-    'COLUMN', N'avatar'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'创建者',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact',
-    'COLUMN', N'creator'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'创建时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact',
-    'COLUMN', N'create_time'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'更新者',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact',
-    'COLUMN', N'updater'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'更新时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact',
-    'COLUMN', N'update_time'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'是否删除',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact',
-    'COLUMN', N'deleted'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'租户编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact',
-    'COLUMN', N'tenant_id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'示例联系人表',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo01_contact'
-GO
-
--- ----------------------------
--- Records of yudao_demo01_contact
--- ----------------------------
--- @formatter:off
-BEGIN TRANSACTION
-GO
-SET IDENTITY_INSERT yudao_demo01_contact ON
-GO
-INSERT INTO yudao_demo01_contact (id, name, sex, birthday, description, avatar, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (1, N'土豆', 2, N'2023-11-07 00:00:00', N'<p>天蚕土豆！呀</p>', N'http://127.0.0.1:48080/admin-api/infra/file/4/get/46f8fa1a37db3f3960d8910ff2fe3962ab3b2db87cf2f8ccb4dc8145b8bdf237.jpeg', N'1', N'2023-11-15 23:34:30', N'1', N'2023-11-15 23:47:39', N'0', 1)
-GO
-SET IDENTITY_INSERT yudao_demo01_contact OFF
-GO
-COMMIT
-GO
--- @formatter:on
--- ----------------------------
--- Table structure for yudao_demo02_category
--- ----------------------------
-DROP TABLE IF EXISTS yudao_demo02_category
-GO
-CREATE TABLE yudao_demo02_category (
-    id bigint NOT NULL PRIMARY KEY IDENTITY,
-    name nvarchar(100) DEFAULT '' NOT NULL,
-    parent_id bigint  NOT NULL,
-    creator nvarchar(64) DEFAULT '' NULL,
-    create_time datetime2 DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updater nvarchar(64) DEFAULT '' NULL,
-    update_time datetime2 DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    deleted bit DEFAULT 0 NOT NULL,
-    tenant_id bigint DEFAULT 0 NOT NULL
-)
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo02_category',
-    'COLUMN', N'id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'名字',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo02_category',
-    'COLUMN', N'name'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'父级编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo02_category',
-    'COLUMN', N'parent_id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'创建者',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo02_category',
-    'COLUMN', N'creator'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'创建时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo02_category',
-    'COLUMN', N'create_time'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'更新者',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo02_category',
-    'COLUMN', N'updater'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'更新时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo02_category',
-    'COLUMN', N'update_time'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'是否删除',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo02_category',
-    'COLUMN', N'deleted'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'租户编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo02_category',
-    'COLUMN', N'tenant_id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'示例分类表',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo02_category'
-GO
-
--- ----------------------------
--- Records of yudao_demo02_category
--- ----------------------------
--- @formatter:off
-BEGIN TRANSACTION
-GO
-SET IDENTITY_INSERT yudao_demo02_category ON
-GO
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (1, N'土豆', 0, N'1', N'2023-11-15 23:34:30', N'1', N'2023-11-16 20:24:23', N'0', 1)
-GO
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2, N'番茄', 0, N'1', N'2023-11-16 20:24:00', N'1', N'2023-11-16 20:24:15', N'0', 1)
-GO
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3, N'怪怪', 0, N'1', N'2023-11-16 20:24:32', N'1', N'2023-11-16 20:24:32', N'0', 1)
-GO
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (4, N'小番茄', 2, N'1', N'2023-11-16 20:24:39', N'1', N'2023-11-16 20:24:39', N'0', 1)
-GO
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (5, N'大番茄', 2, N'1', N'2023-11-16 20:24:46', N'1', N'2023-11-16 20:24:46', N'0', 1)
-GO
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6, N'11', 3, N'1', N'2023-11-24 19:29:34', N'1', N'2023-11-24 19:29:34', N'0', 1)
-GO
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (7, N'1', 0, N'1', N'2025-10-01 09:19:20', N'1', N'2025-10-01 09:19:20', N'0', 1)
-GO
-SET IDENTITY_INSERT yudao_demo02_category OFF
-GO
-COMMIT
-GO
--- @formatter:on
--- ----------------------------
--- Table structure for yudao_demo03_course
--- ----------------------------
-DROP TABLE IF EXISTS yudao_demo03_course
-GO
-CREATE TABLE yudao_demo03_course (
-    id bigint NOT NULL PRIMARY KEY IDENTITY,
-    student_id bigint  NOT NULL,
-    name nvarchar(100) DEFAULT '' NOT NULL,
-    score smallint  NOT NULL,
-    creator nvarchar(64) DEFAULT '' NULL,
-    create_time datetime2 DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updater nvarchar(64) DEFAULT '' NULL,
-    update_time datetime2 DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    deleted bit DEFAULT 0 NOT NULL,
-    tenant_id bigint DEFAULT 0 NOT NULL
-)
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_course',
-    'COLUMN', N'id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'学生编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_course',
-    'COLUMN', N'student_id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'名字',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_course',
-    'COLUMN', N'name'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'分数',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_course',
-    'COLUMN', N'score'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'创建者',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_course',
-    'COLUMN', N'creator'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'创建时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_course',
-    'COLUMN', N'create_time'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'更新者',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_course',
-    'COLUMN', N'updater'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'更新时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_course',
-    'COLUMN', N'update_time'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'是否删除',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_course',
-    'COLUMN', N'deleted'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'租户编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_course',
-    'COLUMN', N'tenant_id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'学生课程表',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_course'
-GO
-
--- ----------------------------
--- Records of yudao_demo03_course
--- ----------------------------
--- @formatter:off
-BEGIN TRANSACTION
-GO
-SET IDENTITY_INSERT yudao_demo03_course ON
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2, 2, N'语文', 66, N'1', N'2023-11-16 23:21:49', N'1', N'2024-09-17 10:55:30', N'1', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3, 2, N'数学', 22, N'1', N'2023-11-16 23:21:49', N'1', N'2024-09-17 10:55:30', N'1', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6, 5, N'体育', 23, N'1', N'2023-11-16 23:22:46', N'1', N'2023-11-16 15:44:40', N'1', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (7, 5, N'计算机', 11, N'1', N'2023-11-16 23:22:46', N'1', N'2023-11-16 15:44:40', N'1', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (8, 5, N'体育', 23, N'1', N'2023-11-16 23:22:46', N'1', N'2023-11-16 15:47:09', N'1', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (9, 5, N'计算机', 11, N'1', N'2023-11-16 23:22:46', N'1', N'2023-11-16 15:47:09', N'1', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (10, 5, N'体育', 23, N'1', N'2023-11-16 23:22:46', N'1', N'2024-09-17 10:55:28', N'1', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (11, 5, N'计算机', 11, N'1', N'2023-11-16 23:22:46', N'1', N'2024-09-17 10:55:28', N'1', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (12, 2, N'电脑', 33, N'1', N'2023-11-17 00:20:42', N'1', N'2023-11-16 16:20:45', N'1', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (13, 9, N'滑雪', 12, N'1', N'2023-11-17 13:13:20', N'1', N'2024-09-17 10:55:26', N'1', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (14, 9, N'滑雪', 12, N'1', N'2023-11-17 13:13:20', N'1', N'2024-09-17 10:55:49', N'1', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (15, 5, N'体育', 23, N'1', N'2023-11-16 23:22:46', N'1', N'2024-09-17 18:55:29', N'0', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (16, 5, N'计算机', 11, N'1', N'2023-11-16 23:22:46', N'1', N'2024-09-17 18:55:29', N'0', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (17, 2, N'语文', 66, N'1', N'2023-11-16 23:21:49', N'1', N'2024-09-17 18:55:31', N'0', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (18, 2, N'数学', 22, N'1', N'2023-11-16 23:21:49', N'1', N'2024-09-17 18:55:31', N'0', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (19, 9, N'滑雪', 12, N'1', N'2023-11-17 13:13:20', N'1', N'2025-04-19 02:49:03', N'1', 1)
-GO
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (20, 9, N'滑雪', 12, N'1', N'2023-11-17 13:13:20', N'1', N'2026-06-27 08:42:44', N'0', 1)
-GO
-SET IDENTITY_INSERT yudao_demo03_course OFF
-GO
-COMMIT
-GO
--- @formatter:on
--- ----------------------------
--- Table structure for yudao_demo03_grade
--- ----------------------------
-DROP TABLE IF EXISTS yudao_demo03_grade
-GO
-CREATE TABLE yudao_demo03_grade (
-    id bigint NOT NULL PRIMARY KEY IDENTITY,
-    student_id bigint  NOT NULL,
-    name nvarchar(100) DEFAULT '' NOT NULL,
-    teacher nvarchar(255)  NOT NULL,
-    creator nvarchar(64) DEFAULT '' NULL,
-    create_time datetime2 DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updater nvarchar(64) DEFAULT '' NULL,
-    update_time datetime2 DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    deleted bit DEFAULT 0 NOT NULL,
-    tenant_id bigint DEFAULT 0 NOT NULL
-)
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_grade',
-    'COLUMN', N'id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'学生编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_grade',
-    'COLUMN', N'student_id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'名字',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_grade',
-    'COLUMN', N'name'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'班主任',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_grade',
-    'COLUMN', N'teacher'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'创建者',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_grade',
-    'COLUMN', N'creator'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'创建时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_grade',
-    'COLUMN', N'create_time'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'更新者',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_grade',
-    'COLUMN', N'updater'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'更新时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_grade',
-    'COLUMN', N'update_time'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'是否删除',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_grade',
-    'COLUMN', N'deleted'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'租户编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_grade',
-    'COLUMN', N'tenant_id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'学生班级表',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_grade'
-GO
-
--- ----------------------------
--- Records of yudao_demo03_grade
--- ----------------------------
--- @formatter:off
-BEGIN TRANSACTION
-GO
-SET IDENTITY_INSERT yudao_demo03_grade ON
-GO
-INSERT INTO yudao_demo03_grade (id, student_id, name, teacher, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (7, 2, N'三年 2 班', N'周杰伦', N'1', N'2023-11-16 23:21:49', N'1', N'2024-09-17 18:55:31', N'0', 1)
-GO
-INSERT INTO yudao_demo03_grade (id, student_id, name, teacher, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (8, 5, N'华为', N'遥遥领先', N'1', N'2023-11-16 23:22:46', N'1', N'2024-09-17 18:55:29', N'0', 1)
-GO
-INSERT INTO yudao_demo03_grade (id, student_id, name, teacher, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (9, 9, N'小图', N'小娃111', N'1', N'2023-11-17 13:10:23', N'1', N'2026-06-27 08:42:44', N'0', 1)
-GO
-SET IDENTITY_INSERT yudao_demo03_grade OFF
-GO
-COMMIT
-GO
--- @formatter:on
--- ----------------------------
--- Table structure for yudao_demo03_student
--- ----------------------------
-DROP TABLE IF EXISTS yudao_demo03_student
-GO
-CREATE TABLE yudao_demo03_student (
-    id bigint NOT NULL PRIMARY KEY IDENTITY,
-    name nvarchar(100) DEFAULT '' NOT NULL,
-    sex smallint  NOT NULL,
-    birthday datetime2  NOT NULL,
-    description nvarchar(255)  NOT NULL,
-    creator nvarchar(64) DEFAULT '' NULL,
-    create_time datetime2 DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updater nvarchar(64) DEFAULT '' NULL,
-    update_time datetime2 DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    deleted bit DEFAULT 0 NOT NULL,
-    tenant_id bigint DEFAULT 0 NOT NULL
-)
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_student',
-    'COLUMN', N'id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'名字',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_student',
-    'COLUMN', N'name'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'性别',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_student',
-    'COLUMN', N'sex'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'出生日期',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_student',
-    'COLUMN', N'birthday'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'简介',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_student',
-    'COLUMN', N'description'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'创建者',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_student',
-    'COLUMN', N'creator'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'创建时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_student',
-    'COLUMN', N'create_time'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'更新者',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_student',
-    'COLUMN', N'updater'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'更新时间',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_student',
-    'COLUMN', N'update_time'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'是否删除',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_student',
-    'COLUMN', N'deleted'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'租户编号',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_student',
-    'COLUMN', N'tenant_id'
-GO
-
-EXEC sp_addextendedproperty
-    'MS_Description', N'学生表',
-    'SCHEMA', N'dbo',
-    'TABLE', N'yudao_demo03_student'
-GO
-
--- ----------------------------
--- Records of yudao_demo03_student
--- ----------------------------
--- @formatter:off
-BEGIN TRANSACTION
-GO
-SET IDENTITY_INSERT yudao_demo03_student ON
-GO
-INSERT INTO yudao_demo03_student (id, name, sex, birthday, description, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2, N'小白', 1, N'2023-11-16 00:00:00', N'<p>厉害</p>', N'1', N'2023-11-16 23:21:49', N'1', N'2024-09-17 18:55:31', N'0', 1)
-GO
-INSERT INTO yudao_demo03_student (id, name, sex, birthday, description, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (5, N'大黑', 2, N'2023-11-13 00:00:00', N'<p>你在教我做事?</p>', N'1', N'2023-11-16 23:22:46', N'1', N'2024-09-17 18:55:29', N'0', 1)
-GO
-INSERT INTO yudao_demo03_student (id, name, sex, birthday, description, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (9, N'小花', 1, N'2023-11-07 00:00:00', N'<p>哈哈哈</p>', N'1', N'2023-11-17 00:04:47', N'1', N'2026-06-27 08:42:44', N'0', 1)
-GO
-SET IDENTITY_INSERT yudao_demo03_student OFF
 GO
 COMMIT
 GO

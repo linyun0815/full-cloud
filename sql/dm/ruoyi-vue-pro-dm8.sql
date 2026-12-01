@@ -2905,7 +2905,6 @@ INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (80, '设置用户角色', 'system:permission:assign-user-role', 3, 8, 5, '', '', '', NULL, 0, '1', '1', '1', '', '2021-01-07 10:23:28', '', '2026-08-14 01:49:42', '0');
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (81, '获得 Redis 监控信息', 'infra:redis:get-monitor-info', 3, 1, 17, '', '', '', NULL, 0, '1', '1', '1', '', '2021-01-26 01:02:31', '', '2026-08-14 01:49:42', '0');
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (82, '获得 Redis Key 列表', 'infra:redis:get-key-list', 3, 2, 17, '', '', '', NULL, 0, '1', '1', '1', '', '2021-01-26 01:02:52', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (83, '代码生成案例', '', 1, 1, 2, 'demo', 'ep:aim', 'infra/testDemo/index', NULL, 0, '1', '1', '1', '', '2021-02-06 12:42:49', '1', '2026-08-14 01:49:42', '0');
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (84, '任务触发', 'infra:job:trigger', 3, 8, 14, '', '', '', NULL, 0, '1', '1', '1', '', '2021-02-07 13:03:10', '', '2026-08-14 01:49:42', '0');
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (85, '链路追踪', '', 2, 4, 773, 'skywalking', 'fa:eye', 'infra/skywalking/index', 'InfraSkyWalking', 0, '1', '1', '1', '', '2021-02-08 20:41:31', '1', '2026-08-14 01:49:42', '0');
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (86, '访问日志', '', 2, 1, 88, 'api-access-log', 'ep:place', 'infra/apiAccessLog/index', 'InfraApiAccessLog', 0, '1', '1', '1', '', '2021-02-26 01:32:59', '1', '2026-08-14 01:49:42', '0');
@@ -3351,26 +3350,6 @@ INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (533, '三方应用更新', 'system:social-client:update', 3, 3, 530, '', '', '', '', 0, '1', '1', '1', '1', '2023-11-04 12:44:27', '1', '2026-08-14 01:49:42', '0');
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (534, '三方应用删除', 'system:social-client:delete', 3, 4, 530, '', '', '', '', 0, '1', '1', '1', '1', '2023-11-04 12:44:43', '1', '2026-08-14 01:49:42', '0');
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (535, '三方用户', 'system:social-user:query', 2, 2, 529, 'user', 'ep:avatar', 'system/social/user/index.vue', 'SocialUser', 0, '1', '1', '1', '1', '2023-11-04 14:01:05', '1', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (536, '主子表（内嵌）', '', 2, 12, 83, 'demo03-inner', 'fa:power-off', 'infra/demo/demo03/inner/index', 'Demo03StudentInner', 0, '1', '1', '1', '', '2023-11-13 04:39:51', '1', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (537, '单表（增删改查）', '', 2, 1, 83, 'demo01-contact', 'ep:bicycle', 'infra/demo/demo01/index', 'Demo01Contact', 0, '1', '1', '1', '', '2023-11-15 14:42:30', '1', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (538, '示例联系人查询', 'infra:demo01-contact:query', 3, 1, 537, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-15 14:42:30', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (539, '示例联系人创建', 'infra:demo01-contact:create', 3, 2, 537, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-15 14:42:30', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (540, '示例联系人更新', 'infra:demo01-contact:update', 3, 3, 537, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-15 14:42:30', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (541, '示例联系人删除', 'infra:demo01-contact:delete', 3, 4, 537, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-15 14:42:30', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (542, '示例联系人导出', 'infra:demo01-contact:export', 3, 5, 537, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-15 14:42:30', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (543, '树表（增删改查）', '', 2, 2, 83, 'demo02-category', 'fa:tree', 'infra/demo/demo02/index', 'Demo02Category', 0, '1', '1', '1', '', '2023-11-16 12:18:27', '1', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (544, '示例分类查询', 'infra:demo02-category:query', 3, 1, 543, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-16 12:18:27', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (545, '示例分类创建', 'infra:demo02-category:create', 3, 2, 543, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-16 12:18:27', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (546, '示例分类更新', 'infra:demo02-category:update', 3, 3, 543, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-16 12:18:27', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (547, '示例分类删除', 'infra:demo02-category:delete', 3, 4, 543, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-16 12:18:27', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (548, '示例分类导出', 'infra:demo02-category:export', 3, 5, 543, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-16 12:18:27', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (549, '主子表（标准）', '', 2, 10, 83, 'demo03-normal', 'fa:battery-3', 'infra/demo/demo03/normal/index', 'Demo03StudentNormal', 0, '1', '1', '1', '', '2023-11-16 12:53:37', '1', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (550, '学生查询', 'infra:demo03-student:query', 3, 1, 549, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-16 12:53:37', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (551, '学生创建', 'infra:demo03-student:create', 3, 2, 549, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-16 12:53:37', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (552, '学生更新', 'infra:demo03-student:update', 3, 3, 549, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-16 12:53:37', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (553, '学生删除', 'infra:demo03-student:delete', 3, 4, 549, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-16 12:53:37', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (554, '学生导出', 'infra:demo03-student:export', 3, 5, 549, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-16 12:53:37', '', '2026-08-14 01:49:42', '0');
-INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (555, '主子表（ERP）', '', 2, 11, 83, 'demo03-erp', 'ep:calendar', 'infra/demo/demo03/erp/index', 'Demo03StudentERP', 0, '1', '1', '1', '', '2023-11-16 15:50:59', '1', '2026-08-14 01:49:42', '0');
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (556, '客户公海配置', '', 2, 0, 564, 'customer-pool-config', 'ep:data-analysis', 'crm/customer/poolConfig/index', 'CrmCustomerPoolConfig', 0, '1', '1', '1', '', '2023-11-18 13:33:31', '1', '2026-08-14 01:49:42', '0');
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (557, '客户公海配置保存', 'crm:customer-pool-config:update', 3, 1, 556, '', '', '', NULL, 0, '1', '1', '1', '', '2023-11-18 13:33:31', '', '2026-08-14 01:49:42', '0');
 INSERT INTO system_menu (id, name, permission, type, sort, parent_id, path, icon, component, component_name, status, visible, keep_alive, always_show, creator, create_time, updater, update_time, deleted) VALUES (558, '客户限制配置', '', 2, 1, 564, 'customer-limit-config', 'ep:avatar', 'crm/customer/limitConfig/index', 'CrmCustomerLimitConfig', 0, '1', '1', '1', '', '2023-11-18 13:33:53', '1', '2026-08-14 01:49:42', '0');
@@ -5737,7 +5716,6 @@ INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, update
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2026, 2, 80, '1', '2023-01-25 08:42:52', '1', '2026-08-14 01:49:42', '0', 1);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2027, 2, 81, '1', '2023-01-25 08:42:52', '1', '2026-08-14 01:49:42', '0', 1);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2028, 2, 82, '1', '2023-01-25 08:42:52', '1', '2026-08-14 01:49:42', '0', 1);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2029, 2, 83, '1', '2023-01-25 08:42:52', '1', '2026-08-14 01:49:42', '0', 1);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2034, 2, 84, '1', '2023-01-25 08:42:52', '1', '2026-08-14 01:49:42', '0', 1);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2036, 2, 87, '1', '2023-01-25 08:42:52', '1', '2026-08-14 01:49:42', '0', 1);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2037, 2, 90, '1', '2023-01-25 08:42:52', '1', '2026-08-14 01:49:42', '0', 1);
@@ -5886,7 +5864,6 @@ INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, update
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3008, 109, 77, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3009, 109, 81, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3010, 109, 82, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3011, 109, 83, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3012, 109, 84, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3014, 109, 85, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3015, 109, 86, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
@@ -5909,26 +5886,6 @@ INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, update
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3032, 109, 18, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3033, 109, 19, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3034, 109, 20, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3035, 109, 536, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3036, 109, 537, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3037, 109, 538, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3038, 109, 539, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3039, 109, 540, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3040, 109, 541, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3041, 109, 542, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3042, 109, 543, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3043, 109, 544, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3044, 109, 545, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3045, 109, 546, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3046, 109, 547, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3047, 109, 548, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3048, 109, 549, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3049, 109, 550, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3050, 109, 551, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3051, 109, 552, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3052, 109, 553, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3053, 109, 554, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3054, 109, 555, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3055, 109, 187, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3056, 109, 188, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3057, 109, 189, '1', '2023-12-02 23:41:02', '1', '2026-08-14 01:49:42', '0', 121);
@@ -6233,7 +6190,6 @@ INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, update
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6405, 111, 80, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6406, 111, 81, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6407, 111, 82, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6408, 111, 83, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6409, 111, 84, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6410, 111, 85, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6411, 111, 86, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
@@ -6411,26 +6367,6 @@ INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, update
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6583, 111, 451, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6584, 111, 921, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6585, 111, 922, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6586, 111, 536, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6587, 111, 537, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6588, 111, 538, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6589, 111, 539, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6590, 111, 540, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6591, 111, 541, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6592, 111, 542, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6593, 111, 543, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6594, 111, 544, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6595, 111, 545, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6596, 111, 546, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6597, 111, 547, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6598, 111, 548, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6599, 111, 549, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6600, 111, 550, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6601, 111, 551, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6602, 111, 552, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6603, 111, 553, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6604, 111, 554, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
-INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6605, 111, 555, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6606, 111, 565, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6607, 111, 23, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
 INSERT INTO system_role_menu (id, role_id, menu_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6608, 111, 24, '1', '2026-06-01 23:29:35', '1', '2026-08-14 01:49:42', '0', 122);
@@ -7576,7 +7512,7 @@ COMMENT ON TABLE system_tenant_package IS '租户套餐表';
 -- ----------------------------
 -- @formatter:off
 SET IDENTITY_INSERT system_tenant_package ON;
-INSERT INTO system_tenant_package (id, name, status, remark, menu_ids, creator, create_time, updater, update_time, deleted) VALUES (111, '普通套餐', 0, '小功能', '[1, 2, 3, 53, 54, 55, 56, 57, 58, 59, 60, 61, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 114, 115, 116, 117, 4, 5, 6, 118, 7, 119, 120, 121, 10, 122, 11, 123, 124, 14, 125, 15, 126, 16, 127, 17, 128, 349, 18, 129, 130, 19, 131, 20, 132, 133, 134, 135, 136, 137, 141, 142, 143, 747, 748, 147, 749, 750, 751, 752, 753, 754, 148, 755, 149, 150, 756, 151, 757, 152, 758, 153, 759, 154, 760, 155, 761, 762, 156, 157, 763, 158, 764, 765, 160, 766, 161, 767, 162, 768, 163, 164, 165, 772, 773, 166, 167, 168, 778, 169, 779, 170, 780, 171, 781, 172, 173, 174, 175, 176, 177, 178, 789, 179, 790, 180, 181, 182, 183, 184, 185, 186, 187, 188, 373, 189, 190, 191, 192, 193, 374, 375, 376, 195, 196, 197, 377, 198, 378, 199, 379, 200, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 450, 451, 921, 922, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 565, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 583, 36, 584, 37, 585, 38, 586, 39, 587, 40, 588, 41, 589, 42, 590, 591, 592, 593]', '1', '2022-02-22 00:54:00', '1', '2026-08-14 01:49:42', '0');
+INSERT INTO system_tenant_package (id, name, status, remark, menu_ids, creator, create_time, updater, update_time, deleted) VALUES (111, '普通套餐', 0, '小功能', '[1, 2, 3, 53, 54, 55, 56, 57, 58, 59, 60, 61, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 114, 115, 116, 117, 4, 5, 6, 118, 7, 119, 120, 121, 10, 122, 11, 123, 124, 14, 125, 15, 126, 16, 127, 17, 128, 349, 18, 129, 130, 19, 131, 20, 132, 133, 134, 135, 136, 137, 141, 142, 143, 747, 748, 147, 749, 750, 751, 752, 753, 754, 148, 755, 149, 150, 756, 151, 757, 152, 758, 153, 759, 154, 760, 155, 761, 762, 156, 157, 763, 158, 764, 765, 160, 766, 161, 767, 162, 768, 163, 164, 165, 772, 773, 166, 167, 168, 778, 169, 779, 170, 780, 171, 781, 172, 173, 174, 175, 176, 177, 178, 789, 179, 790, 180, 181, 182, 183, 184, 185, 186, 187, 188, 373, 189, 190, 191, 192, 193, 374, 375, 376, 195, 196, 197, 377, 198, 378, 199, 379, 200, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 450, 451, 921, 922, 565, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 583, 36, 584, 37, 585, 38, 586, 39, 587, 40, 588, 41, 589, 42, 590, 591, 592, 593]', '1', '2022-02-22 00:54:00', '1', '2026-08-14 01:49:42', '0');
 INSERT INTO system_tenant_package (id, name, status, remark, menu_ids, creator, create_time, updater, update_time, deleted) VALUES (113, '测试套餐（啥都没有）', 0, '', '[348, 194, 347]', '1', '2026-06-01 23:22:39', '1', '2026-08-14 01:49:42', '0');
 COMMIT;
 SET IDENTITY_INSERT system_tenant_package OFF;
@@ -7766,219 +7702,4 @@ INSERT INTO system_users (id, username, password, nickname, remark, dept_id, pos
 INSERT INTO system_users (id, username, password, nickname, remark, dept_id, post_ids, email, mobile, sex, avatar, status, login_ip, login_date, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (240, 'hrmteam', '$2a$04$JedFPcbQWaOf1OM4IrVbgeNnefdSuz4F.ktffitOu5ZGIA01fdZmm', 'HRM团队负责人', '本地团队工作台演示账号', 103, '[]', '', '', 1, '', 0, '0:0:0:0:0:0:0:1', '2026-08-01 13:28:58', '1', '2026-08-01 11:56:19', NULL, '2026-08-01 13:28:58', '0', 1);
 COMMIT;
 SET IDENTITY_INSERT system_users OFF;
--- @formatter:on
--- ----------------------------
--- Table structure for yudao_demo01_contact
--- ----------------------------
-CREATE TABLE yudao_demo01_contact (
-    id bigint NOT NULL PRIMARY KEY IDENTITY,
-    name varchar(100 char) DEFAULT '' NULL,
-    sex smallint  NOT NULL,
-    birthday datetime  NOT NULL,
-    description varchar(255 char)  NOT NULL,
-    avatar varchar(512 char) DEFAULT NULL NULL,
-    creator varchar(64 char) DEFAULT '' NULL,
-    create_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updater varchar(64 char) DEFAULT '' NULL,
-    update_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    deleted bit DEFAULT '0' NOT NULL,
-    tenant_id bigint DEFAULT 0 NOT NULL
-);
-
-COMMENT ON COLUMN yudao_demo01_contact.id IS '编号';
-COMMENT ON COLUMN yudao_demo01_contact.name IS '名字';
-COMMENT ON COLUMN yudao_demo01_contact.sex IS '性别';
-COMMENT ON COLUMN yudao_demo01_contact.birthday IS '出生年';
-COMMENT ON COLUMN yudao_demo01_contact.description IS '简介';
-COMMENT ON COLUMN yudao_demo01_contact.avatar IS '头像';
-COMMENT ON COLUMN yudao_demo01_contact.creator IS '创建者';
-COMMENT ON COLUMN yudao_demo01_contact.create_time IS '创建时间';
-COMMENT ON COLUMN yudao_demo01_contact.updater IS '更新者';
-COMMENT ON COLUMN yudao_demo01_contact.update_time IS '更新时间';
-COMMENT ON COLUMN yudao_demo01_contact.deleted IS '是否删除';
-COMMENT ON COLUMN yudao_demo01_contact.tenant_id IS '租户编号';
-COMMENT ON TABLE yudao_demo01_contact IS '示例联系人表';
-
--- ----------------------------
--- Records of yudao_demo01_contact
--- ----------------------------
--- @formatter:off
-SET IDENTITY_INSERT yudao_demo01_contact ON;
-INSERT INTO yudao_demo01_contact (id, name, sex, birthday, description, avatar, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (1, '土豆', 2, '2023-11-07 00:00:00', '<p>天蚕土豆！呀</p>', 'http://127.0.0.1:48080/admin-api/infra/file/4/get/46f8fa1a37db3f3960d8910ff2fe3962ab3b2db87cf2f8ccb4dc8145b8bdf237.jpeg', '1', '2023-11-15 23:34:30', '1', '2023-11-15 23:47:39', '0', 1);
-COMMIT;
-SET IDENTITY_INSERT yudao_demo01_contact OFF;
--- @formatter:on
--- ----------------------------
--- Table structure for yudao_demo02_category
--- ----------------------------
-CREATE TABLE yudao_demo02_category (
-    id bigint NOT NULL PRIMARY KEY IDENTITY,
-    name varchar(100 char) DEFAULT '' NULL,
-    parent_id bigint  NOT NULL,
-    creator varchar(64 char) DEFAULT '' NULL,
-    create_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updater varchar(64 char) DEFAULT '' NULL,
-    update_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    deleted bit DEFAULT '0' NOT NULL,
-    tenant_id bigint DEFAULT 0 NOT NULL
-);
-
-COMMENT ON COLUMN yudao_demo02_category.id IS '编号';
-COMMENT ON COLUMN yudao_demo02_category.name IS '名字';
-COMMENT ON COLUMN yudao_demo02_category.parent_id IS '父级编号';
-COMMENT ON COLUMN yudao_demo02_category.creator IS '创建者';
-COMMENT ON COLUMN yudao_demo02_category.create_time IS '创建时间';
-COMMENT ON COLUMN yudao_demo02_category.updater IS '更新者';
-COMMENT ON COLUMN yudao_demo02_category.update_time IS '更新时间';
-COMMENT ON COLUMN yudao_demo02_category.deleted IS '是否删除';
-COMMENT ON COLUMN yudao_demo02_category.tenant_id IS '租户编号';
-COMMENT ON TABLE yudao_demo02_category IS '示例分类表';
-
--- ----------------------------
--- Records of yudao_demo02_category
--- ----------------------------
--- @formatter:off
-SET IDENTITY_INSERT yudao_demo02_category ON;
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (1, '土豆', 0, '1', '2023-11-15 23:34:30', '1', '2023-11-16 20:24:23', '0', 1);
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2, '番茄', 0, '1', '2023-11-16 20:24:00', '1', '2023-11-16 20:24:15', '0', 1);
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3, '怪怪', 0, '1', '2023-11-16 20:24:32', '1', '2023-11-16 20:24:32', '0', 1);
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (4, '小番茄', 2, '1', '2023-11-16 20:24:39', '1', '2023-11-16 20:24:39', '0', 1);
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (5, '大番茄', 2, '1', '2023-11-16 20:24:46', '1', '2023-11-16 20:24:46', '0', 1);
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6, '11', 3, '1', '2023-11-24 19:29:34', '1', '2023-11-24 19:29:34', '0', 1);
-INSERT INTO yudao_demo02_category (id, name, parent_id, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (7, '1', 0, '1', '2025-10-01 09:19:20', '1', '2025-10-01 09:19:20', '0', 1);
-COMMIT;
-SET IDENTITY_INSERT yudao_demo02_category OFF;
--- @formatter:on
--- ----------------------------
--- Table structure for yudao_demo03_course
--- ----------------------------
-CREATE TABLE yudao_demo03_course (
-    id bigint NOT NULL PRIMARY KEY IDENTITY,
-    student_id bigint  NOT NULL,
-    name varchar(100 char) DEFAULT '' NULL,
-    score smallint  NOT NULL,
-    creator varchar(64 char) DEFAULT '' NULL,
-    create_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updater varchar(64 char) DEFAULT '' NULL,
-    update_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    deleted bit DEFAULT '0' NOT NULL,
-    tenant_id bigint DEFAULT 0 NOT NULL
-);
-
-COMMENT ON COLUMN yudao_demo03_course.id IS '编号';
-COMMENT ON COLUMN yudao_demo03_course.student_id IS '学生编号';
-COMMENT ON COLUMN yudao_demo03_course.name IS '名字';
-COMMENT ON COLUMN yudao_demo03_course.score IS '分数';
-COMMENT ON COLUMN yudao_demo03_course.creator IS '创建者';
-COMMENT ON COLUMN yudao_demo03_course.create_time IS '创建时间';
-COMMENT ON COLUMN yudao_demo03_course.updater IS '更新者';
-COMMENT ON COLUMN yudao_demo03_course.update_time IS '更新时间';
-COMMENT ON COLUMN yudao_demo03_course.deleted IS '是否删除';
-COMMENT ON COLUMN yudao_demo03_course.tenant_id IS '租户编号';
-COMMENT ON TABLE yudao_demo03_course IS '学生课程表';
-
--- ----------------------------
--- Records of yudao_demo03_course
--- ----------------------------
--- @formatter:off
-SET IDENTITY_INSERT yudao_demo03_course ON;
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2, 2, '语文', 66, '1', '2023-11-16 23:21:49', '1', '2024-09-17 10:55:30', '1', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (3, 2, '数学', 22, '1', '2023-11-16 23:21:49', '1', '2024-09-17 10:55:30', '1', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (6, 5, '体育', 23, '1', '2023-11-16 23:22:46', '1', '2023-11-16 15:44:40', '1', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (7, 5, '计算机', 11, '1', '2023-11-16 23:22:46', '1', '2023-11-16 15:44:40', '1', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (8, 5, '体育', 23, '1', '2023-11-16 23:22:46', '1', '2023-11-16 15:47:09', '1', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (9, 5, '计算机', 11, '1', '2023-11-16 23:22:46', '1', '2023-11-16 15:47:09', '1', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (10, 5, '体育', 23, '1', '2023-11-16 23:22:46', '1', '2024-09-17 10:55:28', '1', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (11, 5, '计算机', 11, '1', '2023-11-16 23:22:46', '1', '2024-09-17 10:55:28', '1', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (12, 2, '电脑', 33, '1', '2023-11-17 00:20:42', '1', '2023-11-16 16:20:45', '1', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (13, 9, '滑雪', 12, '1', '2023-11-17 13:13:20', '1', '2024-09-17 10:55:26', '1', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (14, 9, '滑雪', 12, '1', '2023-11-17 13:13:20', '1', '2024-09-17 10:55:49', '1', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (15, 5, '体育', 23, '1', '2023-11-16 23:22:46', '1', '2024-09-17 18:55:29', '0', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (16, 5, '计算机', 11, '1', '2023-11-16 23:22:46', '1', '2024-09-17 18:55:29', '0', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (17, 2, '语文', 66, '1', '2023-11-16 23:21:49', '1', '2024-09-17 18:55:31', '0', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (18, 2, '数学', 22, '1', '2023-11-16 23:21:49', '1', '2024-09-17 18:55:31', '0', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (19, 9, '滑雪', 12, '1', '2023-11-17 13:13:20', '1', '2025-04-19 02:49:03', '1', 1);
-INSERT INTO yudao_demo03_course (id, student_id, name, score, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (20, 9, '滑雪', 12, '1', '2023-11-17 13:13:20', '1', '2026-06-27 08:42:44', '0', 1);
-COMMIT;
-SET IDENTITY_INSERT yudao_demo03_course OFF;
--- @formatter:on
--- ----------------------------
--- Table structure for yudao_demo03_grade
--- ----------------------------
-CREATE TABLE yudao_demo03_grade (
-    id bigint NOT NULL PRIMARY KEY IDENTITY,
-    student_id bigint  NOT NULL,
-    name varchar(100 char) DEFAULT '' NULL,
-    teacher varchar(255 char)  NOT NULL,
-    creator varchar(64 char) DEFAULT '' NULL,
-    create_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updater varchar(64 char) DEFAULT '' NULL,
-    update_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    deleted bit DEFAULT '0' NOT NULL,
-    tenant_id bigint DEFAULT 0 NOT NULL
-);
-
-COMMENT ON COLUMN yudao_demo03_grade.id IS '编号';
-COMMENT ON COLUMN yudao_demo03_grade.student_id IS '学生编号';
-COMMENT ON COLUMN yudao_demo03_grade.name IS '名字';
-COMMENT ON COLUMN yudao_demo03_grade.teacher IS '班主任';
-COMMENT ON COLUMN yudao_demo03_grade.creator IS '创建者';
-COMMENT ON COLUMN yudao_demo03_grade.create_time IS '创建时间';
-COMMENT ON COLUMN yudao_demo03_grade.updater IS '更新者';
-COMMENT ON COLUMN yudao_demo03_grade.update_time IS '更新时间';
-COMMENT ON COLUMN yudao_demo03_grade.deleted IS '是否删除';
-COMMENT ON COLUMN yudao_demo03_grade.tenant_id IS '租户编号';
-COMMENT ON TABLE yudao_demo03_grade IS '学生班级表';
-
--- ----------------------------
--- Records of yudao_demo03_grade
--- ----------------------------
--- @formatter:off
-SET IDENTITY_INSERT yudao_demo03_grade ON;
-INSERT INTO yudao_demo03_grade (id, student_id, name, teacher, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (7, 2, '三年 2 班', '周杰伦', '1', '2023-11-16 23:21:49', '1', '2024-09-17 18:55:31', '0', 1);
-INSERT INTO yudao_demo03_grade (id, student_id, name, teacher, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (8, 5, '华为', '遥遥领先', '1', '2023-11-16 23:22:46', '1', '2024-09-17 18:55:29', '0', 1);
-INSERT INTO yudao_demo03_grade (id, student_id, name, teacher, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (9, 9, '小图', '小娃111', '1', '2023-11-17 13:10:23', '1', '2026-06-27 08:42:44', '0', 1);
-COMMIT;
-SET IDENTITY_INSERT yudao_demo03_grade OFF;
--- @formatter:on
--- ----------------------------
--- Table structure for yudao_demo03_student
--- ----------------------------
-CREATE TABLE yudao_demo03_student (
-    id bigint NOT NULL PRIMARY KEY IDENTITY,
-    name varchar(100 char) DEFAULT '' NULL,
-    sex smallint  NOT NULL,
-    birthday datetime  NOT NULL,
-    description varchar(255 char)  NOT NULL,
-    creator varchar(64 char) DEFAULT '' NULL,
-    create_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updater varchar(64 char) DEFAULT '' NULL,
-    update_time datetime DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    deleted bit DEFAULT '0' NOT NULL,
-    tenant_id bigint DEFAULT 0 NOT NULL
-);
-
-COMMENT ON COLUMN yudao_demo03_student.id IS '编号';
-COMMENT ON COLUMN yudao_demo03_student.name IS '名字';
-COMMENT ON COLUMN yudao_demo03_student.sex IS '性别';
-COMMENT ON COLUMN yudao_demo03_student.birthday IS '出生日期';
-COMMENT ON COLUMN yudao_demo03_student.description IS '简介';
-COMMENT ON COLUMN yudao_demo03_student.creator IS '创建者';
-COMMENT ON COLUMN yudao_demo03_student.create_time IS '创建时间';
-COMMENT ON COLUMN yudao_demo03_student.updater IS '更新者';
-COMMENT ON COLUMN yudao_demo03_student.update_time IS '更新时间';
-COMMENT ON COLUMN yudao_demo03_student.deleted IS '是否删除';
-COMMENT ON COLUMN yudao_demo03_student.tenant_id IS '租户编号';
-COMMENT ON TABLE yudao_demo03_student IS '学生表';
-
--- ----------------------------
--- Records of yudao_demo03_student
--- ----------------------------
--- @formatter:off
-SET IDENTITY_INSERT yudao_demo03_student ON;
-INSERT INTO yudao_demo03_student (id, name, sex, birthday, description, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (2, '小白', 1, '2023-11-16 00:00:00', '<p>厉害</p>', '1', '2023-11-16 23:21:49', '1', '2024-09-17 18:55:31', '0', 1);
-INSERT INTO yudao_demo03_student (id, name, sex, birthday, description, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (5, '大黑', 2, '2023-11-13 00:00:00', '<p>你在教我做事?</p>', '1', '2023-11-16 23:22:46', '1', '2024-09-17 18:55:29', '0', 1);
-INSERT INTO yudao_demo03_student (id, name, sex, birthday, description, creator, create_time, updater, update_time, deleted, tenant_id) VALUES (9, '小花', 1, '2023-11-07 00:00:00', '<p>哈哈哈</p>', '1', '2023-11-17 00:04:47', '1', '2026-06-27 08:42:44', '0', 1);
-COMMIT;
-SET IDENTITY_INSERT yudao_demo03_student OFF;
 -- @formatter:on
