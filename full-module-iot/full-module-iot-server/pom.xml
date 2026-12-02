@@ -112,12 +112,6 @@
             <artifactId>full-spring-boot-starter-job</artifactId>
         </dependency>
 
-        <!-- TODO @芋艿：引入下，看看情况 -->
-        <dependency>
-            <groupId>org.quartz-scheduler</groupId>
-            <artifactId>quartz</artifactId>
-        </dependency>
-
         <!-- 消息队列相关 -->
         <dependency>
             <groupId>cn.full.cloud</groupId>

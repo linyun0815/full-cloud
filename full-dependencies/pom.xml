@@ -47,7 +47,10 @@
         <!-- RPC 相关 -->
         <!-- Config 配置中心相关 -->
         <!-- Job 定时任务相关 -->
-        <xxl-job.version>2.4.0</xxl-job.version>
+        <xxl-job.version>3.5.0</xxl-job.version>
+        <!-- xxl-job 3.5.0 要求 gson 2.14.0 / groovy 6.0.0，高于 Boot 4.1.2 BOM 管理的版本 -->
+        <gson.version>2.14.0</gson.version>
+        <groovy.version>6.0.0</groovy.version>
         <!-- 服务保障相关 -->
         <lock4j.version>2.2.7</lock4j.version>
         <!-- 监控相关 -->
@@ -387,6 +390,17 @@
                 <groupId>com.xuxueli</groupId>
                 <artifactId>xxl-job-core</artifactId>
                 <version>${xxl-job.version}</version>
+            </dependency>
+            <!-- xxl-job-core 3.5.0 传递依赖，覆盖 Boot BOM 的 gson 2.13.2 / groovy 5.0.8 -->
+            <dependency>
+                <groupId>com.google.code.gson</groupId>
+                <artifactId>gson</artifactId>
+                <version>${gson.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.groovy</groupId>
+                <artifactId>groovy</artifactId>
+                <version>${groovy.version}</version>
             </dependency>
             <dependency>
                 <groupId>cn.full.cloud</groupId>

@@ -61,6 +61,9 @@ public class TenantJobAspect {
                     // 打印异常
                     XxlJobHelper.log(StrUtil.format("[多租户({}) 执行任务({})，发生异常：{}]",
                             tenantId, joinPoint.getSignature(), ExceptionUtils.getStackTrace(e)));
+                } finally {
+                    // 释放 ForkJoinPool 工作线程持有的 XXL-Job 上下文引用
+                    XxlJobContext.setXxlJobContext(null);
                 }
             });
         });

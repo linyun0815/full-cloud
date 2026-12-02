@@ -3,8 +3,6 @@ package cn.full.cloud.framework.mybatis.config;
 import cn.full.cloud.framework.mybatis.core.util.JdbcUtils;
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.incrementer.PostgreKeyGenerator;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
@@ -15,7 +13,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * {@link IdTypeEnvironmentPostProcessor} 的单元测试
@@ -25,17 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 public class IdTypeEnvironmentPostProcessorTest {
 
     private static final String ID_TYPE_KEY = "mybatis-plus.global-config.db-config.id-type";
-    private static final String QUARTZ_DELEGATE_KEY = "spring.quartz.properties.org.quartz.jobStore.driverDelegateClass";
-    private static final String POSTGRESQL_DELEGATE = "org.quartz.impl.jdbcjobstore.PostgreSQLDelegate";
 
     private final IdTypeEnvironmentPostProcessor processor = new IdTypeEnvironmentPostProcessor();
-
-    @BeforeEach
-    @AfterEach
-    public void clearQuartzDelegate() {
-        // Quartz Delegate 写入的是 JVM 系统属性，需要清理，避免影响其它用例
-        System.clearProperty(QUARTZ_DELEGATE_KEY);
-    }
 
     @Test
     public void testPostProcessEnvironment_highGoNativeUrl() {
@@ -45,9 +33,8 @@ public class IdTypeEnvironmentPostProcessorTest {
         // 调用
         processor.postProcessEnvironment(environment, null);
 
-        // 断言：与 PostgreSQL 一致，使用序列主键及 PostgreSQLDelegate
+        // 断言：与 PostgreSQL 一致，使用序列主键
         assertEquals("INPUT", environment.getProperty(ID_TYPE_KEY));
-        assertEquals(POSTGRESQL_DELEGATE, environment.getProperty(QUARTZ_DELEGATE_KEY));
         assertInstanceOf(PostgreKeyGenerator.class, new YudaoMybatisAutoConfiguration().keyGenerator(environment));
     }
 
@@ -59,9 +46,8 @@ public class IdTypeEnvironmentPostProcessorTest {
         // 调用
         processor.postProcessEnvironment(environment, null);
 
-        // 断言：GaussDB（PG 兼容模式）与 PostgreSQL 一致，使用序列主键及 PostgreSQLDelegate
+        // 断言：GaussDB（PG 兼容模式）与 PostgreSQL 一致，使用序列主键
         assertEquals("INPUT", environment.getProperty(ID_TYPE_KEY));
-        assertEquals(POSTGRESQL_DELEGATE, environment.getProperty(QUARTZ_DELEGATE_KEY));
         assertInstanceOf(PostgreKeyGenerator.class, new YudaoMybatisAutoConfiguration().keyGenerator(environment));
     }
 
@@ -73,9 +59,8 @@ public class IdTypeEnvironmentPostProcessorTest {
         // 调用
         processor.postProcessEnvironment(environment, null);
 
-        // 断言：与 PostgreSQL 一致，使用序列主键及 PostgreSQLDelegate
+        // 断言：与 PostgreSQL 一致，使用序列主键
         assertEquals("INPUT", environment.getProperty(ID_TYPE_KEY));
-        assertEquals(POSTGRESQL_DELEGATE, environment.getProperty(QUARTZ_DELEGATE_KEY));
         assertInstanceOf(PostgreKeyGenerator.class, new YudaoMybatisAutoConfiguration().keyGenerator(environment));
     }
 
@@ -87,15 +72,14 @@ public class IdTypeEnvironmentPostProcessorTest {
         // 调用
         processor.postProcessEnvironment(environment, null);
 
-        // 断言：神通不按 PostgreSQL 处理，使用序列主键（复用 PostgreKeyGenerator），但不设置 Quartz Delegate
+        // 断言：神通不按 PostgreSQL 处理，使用序列主键（复用 PostgreKeyGenerator）
         assertEquals("INPUT", environment.getProperty(ID_TYPE_KEY));
-        assertNull(environment.getProperty(QUARTZ_DELEGATE_KEY));
         assertInstanceOf(PostgreKeyGenerator.class, new YudaoMybatisAutoConfiguration().keyGenerator(environment));
     }
 
     @Test
     public void testPostProcessEnvironment_notNormalizedNativeUrls() {
-        // 海量 Vastbase 原生驱动、PolarDB（兼容 Oracle）未按 PostgreSQL 处理：保持自增主键，且不设置 Quartz Delegate
+        // 海量 Vastbase 原生驱动、PolarDB（兼容 Oracle）未按 PostgreSQL 处理：保持自增主键
         for (String url : Arrays.asList("jdbc:vastbase://127.0.0.1:5432/ruoyi-vue-pro",
                 "jdbc:polardb://127.0.0.1:1521/ruoyi-vue-pro")) {
             // 准备参数
@@ -106,7 +90,6 @@ public class IdTypeEnvironmentPostProcessorTest {
 
             // 断言
             assertEquals("AUTO", environment.getProperty(ID_TYPE_KEY), url);
-            assertNull(environment.getProperty(QUARTZ_DELEGATE_KEY), url);
         }
     }
 
@@ -120,7 +103,6 @@ public class IdTypeEnvironmentPostProcessorTest {
 
         // 断言
         assertEquals("INPUT", environment.getProperty(ID_TYPE_KEY));
-        assertEquals(POSTGRESQL_DELEGATE, environment.getProperty(QUARTZ_DELEGATE_KEY));
         assertInstanceOf(PostgreKeyGenerator.class, new YudaoMybatisAutoConfiguration().keyGenerator(environment));
     }
 
@@ -132,17 +114,15 @@ public class IdTypeEnvironmentPostProcessorTest {
         // 调用
         processor.postProcessEnvironment(environment, null);
 
-        // 断言：MySQL 保持自增主键，且不设置 Quartz Delegate
+        // 断言：MySQL 保持自增主键
         assertEquals("AUTO", environment.getProperty(ID_TYPE_KEY));
-        assertNull(environment.getProperty(QUARTZ_DELEGATE_KEY));
     }
 
     @Test
     public void testPostProcessEnvironment_highGoNativeUrlWithExplicitConfig() {
-        // 准备参数：用户显式配置主键策略及 Quartz Delegate
+        // 准备参数：用户显式配置主键策略
         Map<String, Object> explicit = new HashMap<>();
         explicit.put(ID_TYPE_KEY, "ASSIGN_ID");
-        explicit.put(QUARTZ_DELEGATE_KEY, "org.quartz.impl.jdbcjobstore.StdJDBCDelegate");
         StandardEnvironment environment = buildEnvironment("jdbc:highgo://127.0.0.1:5866/ruoyi-vue-pro", explicit);
 
         // 调用
@@ -150,8 +130,6 @@ public class IdTypeEnvironmentPostProcessorTest {
 
         // 断言：不覆盖用户配置
         assertEquals("ASSIGN_ID", environment.getProperty(ID_TYPE_KEY));
-        assertEquals("org.quartz.impl.jdbcjobstore.StdJDBCDelegate", environment.getProperty(QUARTZ_DELEGATE_KEY));
-        assertNull(System.getProperty(QUARTZ_DELEGATE_KEY));
     }
 
     @Test

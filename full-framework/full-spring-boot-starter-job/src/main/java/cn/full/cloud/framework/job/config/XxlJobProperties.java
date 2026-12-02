@@ -1,4 +1,4 @@
-package cn.full.cloud.framework.quartz.config;
+package cn.full.cloud.framework.job.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

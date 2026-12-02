@@ -1,4 +1,4 @@
-package cn.full.cloud.framework.quartz.config;
+package cn.full.cloud.framework.job.config;
 
 import com.alibaba.ttl.TtlRunnable;
 import org.springframework.beans.BeansException;

@@ -4,13 +4,17 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.full.cloud.framework.common.enums.CommonStatusEnum;
+import cn.full.cloud.framework.tenant.core.util.TenantUtils;
 import cn.full.cloud.module.iot.dal.dataobject.rule.IotSceneRuleDO;
 import cn.full.cloud.module.iot.enums.rule.IotSceneRuleTriggerTypeEnum;
 import cn.full.cloud.module.iot.framework.job.core.IotSchedulerManager;
 import cn.full.cloud.module.iot.job.rule.IotSceneRuleJob;
+import cn.full.cloud.module.iot.service.rule.scene.IotSceneRuleService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.quartz.SchedulerException;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -28,6 +32,29 @@ public class IotSceneRuleTimerHandler {
 
     @Resource(name = "iotSchedulerManager")
     private IotSchedulerManager schedulerManager;
+
+    /**
+     * 延迟获取 IotSceneRuleService，避免与 IotSceneRuleServiceImpl 形成循环依赖
+     */
+    @Resource
+    private ObjectProvider<IotSceneRuleService> sceneRuleServiceProvider;
+
+    /**
+     * 应用启动后，重新注册所有启用场景规则的定时触发器
+     *
+     * 定时任务由内存调度器维护，不持久化，所以需要在启动时从数据库重建
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void registerAllTimerTriggers() {
+        IotSceneRuleService sceneRuleService = sceneRuleServiceProvider.getObject();
+        List<IotSceneRuleDO> sceneRules = TenantUtils.executeIgnore(
+                () -> sceneRuleService.getSceneRuleListByStatus(CommonStatusEnum.ENABLE.getStatus()));
+        if (CollUtil.isEmpty(sceneRules)) {
+            return;
+        }
+        sceneRules.forEach(this::registerTimerTriggers);
+        log.info("[registerAllTimerTriggers][启动时注册定时触发器完成，共 {} 个场景规则]", sceneRules.size());
+    }
 
     /**
      * 注册场景规则的定时触发器
@@ -82,13 +109,8 @@ public class IotSceneRuleTimerHandler {
             return;
         }
 
-        String jobName = buildJobName(sceneRuleId);
-        try {
-            schedulerManager.deleteJob(jobName);
-            log.info("[unregisterTimerTriggers][场景规则({}) 定时触发器注销成功]", sceneRuleId);
-        } catch (SchedulerException e) {
-            log.error("[unregisterTimerTriggers][场景规则({}) 定时触发器注销失败]", sceneRuleId, e);
-        }
+        schedulerManager.deleteJob(buildJobName(sceneRuleId));
+        log.info("[unregisterTimerTriggers][场景规则({}) 定时触发器注销成功]", sceneRuleId);
     }
 
     /**
@@ -101,13 +123,8 @@ public class IotSceneRuleTimerHandler {
             return;
         }
 
-        String jobName = buildJobName(sceneRuleId);
-        try {
-            schedulerManager.pauseJob(jobName);
-            log.info("[pauseTimerTriggers][场景规则({}) 定时触发器暂停成功]", sceneRuleId);
-        } catch (SchedulerException e) {
-            log.error("[pauseTimerTriggers][场景规则({}) 定时触发器暂停失败]", sceneRuleId, e);
-        }
+        schedulerManager.pauseJob(buildJobName(sceneRuleId));
+        log.info("[pauseTimerTriggers][场景规则({}) 定时触发器暂停成功]", sceneRuleId);
     }
 
     /**
@@ -123,19 +140,15 @@ public class IotSceneRuleTimerHandler {
             return;
         }
 
+        // 2. 构建任务名称和任务逻辑
+        String jobName = buildJobName(sceneRule.getId());
+        IotSceneRuleJob job = new IotSceneRuleJob(sceneRuleServiceProvider.getObject(), sceneRule.getId());
         try {
-            // 2.1 构建任务名称和数据
-            String jobName = buildJobName(sceneRule.getId());
-            // 2.2 注册定时任务
-            schedulerManager.addOrUpdateJob(
-                    IotSceneRuleJob.class,
-                    jobName,
-                    trigger.getCronExpression(),
-                    IotSceneRuleJob.buildJobDataMap(sceneRule.getId())
-            );
+            // 3. 注册定时任务
+            schedulerManager.addOrUpdateJob(jobName, job, trigger.getCronExpression());
             log.info("[registerSingleTimerTrigger][场景规则({}) 定时触发器注册成功，CRON: {}]",
                     sceneRule.getId(), trigger.getCronExpression());
-        } catch (SchedulerException e) {
+        } catch (Exception e) {
             log.error("[registerSingleTimerTrigger][场景规则({}) 定时触发器注册失败，CRON: {}]",
                     sceneRule.getId(), trigger.getCronExpression(), e);
         }

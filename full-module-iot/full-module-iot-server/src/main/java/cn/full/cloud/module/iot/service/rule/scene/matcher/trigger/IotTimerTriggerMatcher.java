@@ -5,7 +5,7 @@ import cn.full.cloud.module.iot.core.mq.message.IotDeviceMessage;
 import cn.full.cloud.module.iot.dal.dataobject.rule.IotSceneRuleDO;
 import cn.full.cloud.module.iot.enums.rule.IotSceneRuleTriggerTypeEnum;
 import cn.full.cloud.module.iot.service.rule.scene.matcher.IotSceneRuleMatcherHelper;
-import org.quartz.CronExpression;
+import org.springframework.scheduling.support.CronExpression;
 import org.springframework.stereotype.Component;
 
 /**
@@ -39,7 +39,9 @@ public class IotTimerTriggerMatcher implements IotSceneRuleTriggerMatcher {
 
         // 1.3 定时触发器通常不依赖具体的设备消息
         // 它是通过定时任务调度器触发的，这里主要是验证配置的有效性
-        if (!CronExpression.isValidExpression(trigger.getCronExpression())) {
+        try {
+            CronExpression.parse(trigger.getCronExpression());
+        } catch (IllegalArgumentException ex) {
             IotSceneRuleMatcherHelper.logTriggerMatchFailure(message, trigger, "CRON 表达式格式无效: " + trigger.getCronExpression());
             return false;
         }

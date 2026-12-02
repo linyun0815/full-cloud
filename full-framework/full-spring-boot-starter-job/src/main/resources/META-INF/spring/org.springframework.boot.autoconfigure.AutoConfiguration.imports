@@ -1,2 +1,2 @@
-cn.full.cloud.framework.quartz.config.YudaoXxlJobAutoConfiguration
-cn.full.cloud.framework.quartz.config.YudaoAsyncAutoConfiguration
+cn.full.cloud.framework.job.config.YudaoXxlJobAutoConfiguration
+cn.full.cloud.framework.job.config.YudaoAsyncAutoConfiguration

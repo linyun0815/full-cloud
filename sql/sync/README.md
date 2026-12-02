@@ -107,7 +107,6 @@ Java 代码中**没有**索引、唯一约束、存储过程、初始化数据�
 - `modules`：模块名 → 模块源码目录 + 目标脚本文件；
 - `explicit_tables`：个别表（如 `report_go_view_project`）直接指定文件；
 - `readonly_files`：第三方脚本，只读，不参与同步：
-  - `sql/mysql/quartz.sql`
   - `sql/mysql/report/jimureport.mysql5.7.create.sql`
   - `sql/mysql/report/go-view.sql`
 - `skip_tables`：脚本中存在、但没有 DO 的正常表（如 Seata 的 `undo_log`）。
@@ -220,7 +219,6 @@ python sql/sync/schema_sync.py sync ... --write --mysql-validate
 ## 已知限制
 
 - 只有代码差异时，无法推导索引、唯一约束、初始数据、字段长度/精度/注释；这些不会自动写入。
-- 不修改 `sql/quartz.sql` 等只读第三方脚本。
 - 不处理非 MySQL 脚本（`sql/postgresql`、`sql/oracle` 等）；需要时用 `sql/tools/convertor.py` 从 MySQL 重新生成。
 - 删除表/列默认只警告，需显式 `--allow-drop`。
 - 数据同步默认关闭；`--include-data` 时只追加缺失的 `INSERT`，不删除本地已有数据。

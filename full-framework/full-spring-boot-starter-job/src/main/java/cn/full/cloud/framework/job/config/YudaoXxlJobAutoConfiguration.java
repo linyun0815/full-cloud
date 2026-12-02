@@ -1,4 +1,4 @@
-package cn.full.cloud.framework.quartz.config;
+package cn.full.cloud.framework.job.config;
 
 import com.xxl.job.core.executor.XxlJobExecutor;
 import com.xxl.job.core.executor.impl.XxlJobSpringExecutor;

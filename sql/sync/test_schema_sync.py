@@ -274,7 +274,7 @@ SET FOREIGN_KEY_CHECKS = 1;""",
         mapping = ss.Mapping(
             {
                 "sql_root": "sql/mysql",
-                "readonly_files": ["sql/mysql/quartz.sql"],
+                "readonly_files": ["sql/mysql/report/jimureport.mysql5.7.create.sql"],
                 "skip_tables": [],
                 "explicit_tables": {},
                 "modules": {},
@@ -282,7 +282,8 @@ SET FOREIGN_KEY_CHECKS = 1;""",
             },
             Path("mapping.json"),
         )
-        change = ss.Change("create_table", "qrtz_test", "upstream_sql", target_file="sql/mysql/quartz.sql")
+        change = ss.Change("create_table", "report_test", "upstream_sql",
+                           target_file="sql/mysql/report/jimureport.mysql5.7.create.sql")
         writable, ignored = ss.split_changes_by_writable([change], mapping)
         self.assertEqual(writable, [])
         self.assertEqual(len(ignored), 1)

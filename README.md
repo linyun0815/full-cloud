@@ -27,7 +27,7 @@
 | 缓存 | Redis / Redisson | 7.x / 4.8.0 |
 | 文档 | Springdoc + Knife4j | 3.1.1 / 4.5.0 |
 | 工作流 | Flowable | 8.0.0 |
-| 定时任务 | XXL-Job | 2.4.0 |
+| 定时任务 | XXL-Job | 3.5.0 |
 | AI | Spring AI 及国内主流大模型接入 | 2.0.1 |
 | 监控 | Spring Boot Admin / SkyWalking / OpenTelemetry | 4.1.4 / 9.7.0 / 1.67.0 |
 | 消息队列 | RocketMQ / RabbitMQ / Kafka | 按需引入 |
@@ -177,11 +177,10 @@ full-cloud
 ### 3.2 初始化数据库
 
 1. 创建数据库 `ruoyi-vue-pro`（字符集 `utf8mb4`）。
-2. 依次导入：
+2. 导入：
 
 ```text
 sql/mysql/ruoyi-vue-pro.sql   # 业务表 + 初始化数据
-sql/mysql/quartz.sql          # Quartz 定时任务表
 ```
 
 其他数据库（PostgreSQL、Oracle、SQL Server、DM、Kingbase、OpenGauss、OceanBase 等）使用 `sql/` 下对应目录的脚本。
@@ -269,7 +268,7 @@ mvn clean package -pl full-gateway,full-module-system/full-module-system-server,
 
 ### 4.2 Docker Compose 部署（入门体验）
 
-编排文件位于 [script/docker-compose](script/docker-compose)，只包含 `gateway + system-server + infra-server`，复用服务器上已有的 Nacos、MySQL、Redis 与宿主机 Nginx，不启动内置中间件或前端容器。详细说明见 [script/docker-compose/README.md](script/docker-compose/README.md)。
+编排文件位于 [script/docker-compose](script/docker-compose)，包含 `gateway + system-server + infra-server + xxl-job-admin`，复用服务器上已有的 Nacos、MySQL、Redis 与宿主机 Nginx，不启动内置中间件或前端容器。详细说明见 [script/docker-compose/README.md](script/docker-compose/README.md)，调度中心的小内存部署与验证见 [script/docker-compose/XXL-JOB.md](script/docker-compose/XXL-JOB.md)。
 
 简要步骤：
 
@@ -287,19 +286,25 @@ cp full-module-infra/full-module-infra-server/target/full-module-infra-server.ja
 cd script/docker-compose
 cp .env.example .env
 
+# 3.1 首次部署调度中心：创建 xxl_job 库、专用账号并导入 SQL
+#     表结构直接用 xxl-job 源码仓库的 doc/db/tables_xxl_job.sql
+#     从 2.4.0 升级：先备份再执行 doc/db/upgrade_2.4.0_to_3.5.0.sql
+#     完整命令见 XXL-JOB.md「部署前准备」
+
 # 4. 构建并启动
 docker compose up -d --build
 
 # 5. 查看状态与日志
 docker compose ps
-docker compose logs -f gateway system-server infra-server
+docker compose logs -f gateway system-server infra-server xxl-job-admin
 ```
 
-访问方式：网关只绑定 `127.0.0.1:48080`，由宿主机 Nginx 反向代理；本机验证可直接访问 `http://127.0.0.1:48080`。注意事项：
+访问方式：网关只绑定 `127.0.0.1:48080`，由宿主机 Nginx 反向代理；本机验证可直接访问 `http://127.0.0.1:48080`。调度中心只绑定 `127.0.0.1:9090`（`XXL_JOB_PORT`），默认账号 `admin / 123456`，登录后必须立即修改。注意事项：
 
 - 编排使用外部网络 `baota_net`（可通过 `SHARED_NETWORK` 改名），需提前 `docker network create baota_net` 或接入已有网络
 - Nacos、MySQL、Redis 不在编排内启动；`.env` 中的地址必须是容器网络内可访问的主机名（默认 `nacos:8848`、`mysql:3306`、`redis:6379`）
-- SQL 需提前在 MySQL 中导入，编排不会自动建库/导入
+- SQL 需提前在 MySQL 中导入，编排不会自动建库/导入；表结构和迁移脚本都在 xxl-job 源码仓库的 `doc/db/` 下（`tables_xxl_job.sql` 全新部署，`upgrade_2.4.0_to_3.5.0.sql` 迁移旧库），本仓库不再重复存放
+- 业务服务的执行器由 `XXL_JOB_ENABLED` 控制；只部署基础业务时可设为 `false` 并跳过调度中心
 - 2G 内存服务器请使用默认的小内存 JVM 参数；新增服务时按 `script/docker-compose/README.md` 核算 `mem_limit` 与堆/非堆预算
 
 ### 4.3 Jenkins 部署（单服务发布）

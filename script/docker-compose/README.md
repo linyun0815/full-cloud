@@ -7,6 +7,7 @@
 ```text
 script/docker-compose
 ├── README.md
+├── XXL-JOB.md               <-- 调度中心低内存部署与验证（单独文档）
 ├── docker-compose.yml       <-- 编排文件，相对路径均相对于本目录
 ├── Dockerfile               <-- 通用 Java 服务镜像，按 JAR_FILE 构建
 ├── .env.example             <-- 环境变量示例，复制为 .env 后修改
@@ -17,6 +18,8 @@ script/docker-compose
 │   └── full-module-system-server.jar
 ├── infra-server
 │   └── full-module-infra-server.jar
+├── xxl-job-admin
+│   └── applogs/             <-- 调度中心文件日志（运行时自动创建）
 └── nginx
     └── default.conf         <-- 宿主机 Nginx 反向代理参考
 ```
@@ -32,8 +35,11 @@ script/docker-compose
 | `gateway` | `full-gateway:${IMAGE_TAG}` | 由同目录 Dockerfile + `gateway-server/full-gateway.jar` 构建，端口 48080，Nacos 服务名 `gateway-server` |
 | `system-server` | `full-module-system-server:${IMAGE_TAG}` | 由同目录 Dockerfile + `system-server/full-module-system-server.jar` 构建，端口 48081，Nacos 服务名 `system-server` |
 | `infra-server` | `full-module-infra-server:${IMAGE_TAG}` | 由同目录 Dockerfile + `infra-server/full-module-infra-server.jar` 构建，端口 48082，Nacos 服务名 `infra-server` |
+| `xxl-job-admin` | `full-xxl-job-admin:3.5.0`（可用 `XXL_JOB_ADMIN_IMAGE` 覆盖） | 由 xxl-job 源码构建的调度中心镜像（JDK 25），内部端口 8080，宿主机只绑定 `127.0.0.1:${XXL_JOB_PORT}`（默认 9090）；部署与验证见 [XXL-JOB.md](XXL-JOB.md) |
 
 请求链路：浏览器 → 宿主机 Nginx → `gateway`（`127.0.0.1:${GATEWAY_PORT}`）→ 通过 Nacos 发现 `system-server`、`infra-server`。
+
+`xxl-job-admin` 不在业务请求链路上，只负责调度；`system-server`、`infra-server` 通过 `baota_net` 内的服务名 `xxl-job-admin:8080` 注册为执行器。
 
 三个 Java 服务都接入 `SHARED_NETWORK`（默认 `baota_net`），直接用容器别名访问 `nacos:8848`、`mysql:3306`、`redis:6379`。
 
@@ -48,14 +54,17 @@ script/docker-compose
 | `gateway` | 128m ~ 256m | 96m / 48m / 64m | 512m |
 | `system-server` | 192m ~ 288m | 160m / 48m / 64m | 640m |
 | `infra-server` | 192m ~ 288m | 160m / 48m / 64m | 640m |
+| `xxl-job-admin` | 96m ~ 192m | 128m / 32m / 32m | 384m |
 
-三个容器合计上限约 1.75G，正常运行时约 1.1G ~ 1.5G（本地实测网关空载常驻内存约 200m）。统一附加的参数：
+四个容器合计上限约 2.18G，正常运行时约 1.4G ~ 1.8G（本地实测网关空载常驻内存约 200m，调度中心预期 250m ~ 320m）。业务服务统一附加的参数：
 
 - `-XX:ActiveProcessorCount=2`：不按宿主机全部 CPU 核数创建 GC、Netty 和线程池线程，减少线程栈占用
 - `-XX:+UseSerialGC`：小堆下比 G1 占用更少的线程和 native 内存
 - `-XX:+UseCompactObjectHeaders`：JDK 25 的紧凑对象头，实测可把代表性 DTO 对象图的保留堆降低约 12%，与原始类型字段结合可降低约 22%
 - `-XX:+ExitOnOutOfMemoryError`：内存溢出时直接退出并由 `restart` 策略重启，避免进程半死不活
 - `memswap_limit` 与 `mem_limit` 相同：容器不占用 swap，内存超限时只杀容器，不会把宿主机拖入 swap 假死
+
+`xxl-job-admin` 3.5.0 基于 JDK 25，同样支持 `-XX:+UseCompactObjectHeaders`，其 JVM 参数单独由 `XXL_JOB_JAVA_OPTS` 控制。本项目统一使用升级后的源码构建镜像（`full-xxl-job-admin:3.5.0`），触发池下限（20/10）、日志分页等内存优化才会生效；未包含这些定制的 3.5.0 镜像仍会把触发池小于 200/100 的值抬高。详见 [XXL-JOB.md](XXL-JOB.md)。
 
 Servlet 业务服务已在各自 `application.yaml` 启用 `spring.threads.virtual.enabled=true`，并用 `spring.task.execution.simple.concurrency-limit=128` 限制异步任务并发（该上限在正常流量下不会触发；达到上限时默认阻塞提交线程，128 是防止极端情况无限膨胀的安全阀）；网关是 WebFlux，不启用虚拟线程。
 
@@ -88,6 +97,7 @@ docker compose up -d infra-server
 
 - Docker Engine + Docker Compose V2（`docker compose version` 可查看）
 - 已部署 Nacos、MySQL、Redis，并且它们都在 `SHARED_NETWORK`（默认 `baota_net`）里，网络别名为 `nacos`、`mysql`、`redis`
+- MySQL 中已创建 `xxl_job` 库并导入 xxl-job 源码仓库 `doc/db/tables_xxl_job.sql`，且已创建 `.env` 中配置的 `XXL_JOB_DB_USER` 账号（步骤见 [XXL-JOB.md](XXL-JOB.md)）
 - 宿主机已安装 Nginx
 - JDK 25、Maven（在服务器上构建 jar 时需要，与源码根 `pom.xml` 的 `java.version` 一致）
 - 已准备好前端打包产物，供宿主机 Nginx 使用
@@ -171,6 +181,16 @@ cp .env.example .env
 | `NACOS_NAMESPACE` | `public` | 命名空间 ID，注册中心与配置中心共用 |
 | `NACOS_GROUP` | `DEFAULT_GROUP` | 分组，注册中心与配置中心共用 |
 | `NACOS_USERNAME` / `NACOS_PASSWORD` | 空 | Nacos 开启鉴权时填写 |
+| `XXL_JOB_ADMIN_IMAGE` | `full-xxl-job-admin:3.5.0` | 调度中心镜像（由 xxl-job 源码构建） |
+| `XXL_JOB_PORT` | `9090` | 调度中心宿主机端口，只绑定 `127.0.0.1` |
+| `XXL_JOB_ACCESS_TOKEN` | `default_token` | 执行器通讯令牌；3.5.0 需与 `xxl_job_group.access_token` 一致 |
+| `XXL_JOB_DB_USER` / `XXL_JOB_DB_PASSWORD` | `xxl_job` / 示例值 | 调度中心专用数据库账号 |
+| `XXL_JOB_JAVA_OPTS` | 见「内存要求与 JVM 参数」 | 调度中心 JVM 参数 |
+| `XXL_JOB_MEM_LIMIT` | `384m` | 调度中心容器内存上限 |
+| `XXL_JOB_ADMIN_ADDRESSES` | `http://xxl-job-admin:8080/xxl-job-admin` | 业务服务访问调度中心的容器内地址 |
+| `XXL_JOB_EXECUTOR_PORT` | `9999` | 各业务服务执行器端口 |
+| `XXL_JOB_EXECUTOR_LOG_RETENTION_DAYS` | `7` | 执行器任务日志保留天数 |
+| `XXL_JOB_ENABLED` | `true` | 是否启用业务服务中的执行器；调度中心不可用时可临时改为 `false` |
 
 > 旧版 `.env` 中的 `JAVA_OPTS` 已不再使用，保留也不影响；升级后直接使用上面的默认值。
 
@@ -191,6 +211,12 @@ docker compose logs -f gateway system-server infra-server
 ```
 
 如果服务器可用内存接近 2G，优先使用上文「内存要求与 JVM 参数」中的逐个启动命令，等前一个服务启动完成、内存稳定后再启动下一个。
+
+首次部署 `xxl-job-admin` 前，必须先完成 `xxl_job` 库、专用账号和 `.env` 的准备，否则调度中心会因连不上库而反复重启。完整步骤、内存验证和调度功能验证见 [XXL-JOB.md](XXL-JOB.md)。只想先跑通基础业务时，也可以只启动前三个服务：
+
+```shell
+docker compose up -d --build gateway system-server infra-server
+```
 
 三个服务日志分别出现 `Started GatewayServerApplication`、`Started SystemServerApplication`、`Started InfraServerApplication`，并在 Nacos 中注册后，即可通过宿主机 Nginx 访问。
 

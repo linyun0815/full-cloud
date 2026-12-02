@@ -41,9 +41,9 @@ public class ImRtcCallCleanupJob {
     }
 
     /**
-     * 解析 quartz param 为分钟阈值；非法 / 非正数走配置默认值
+     * 解析调度参数为分钟阈值；非法 / 非正数走配置默认值
      *
-     * @param param quartz 调度入参字符串
+     * @param param 调度入参字符串
      * @return 分钟阈值
      */
     private int resolveThresholdMinutes(String param) {
