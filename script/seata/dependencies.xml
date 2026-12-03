@@ -4,6 +4,9 @@
 
     使用时，将下面的 <dependency> 复制到【包含 @GlobalTransactional 等 Seata 代码】的模块的 pom.xml 的 <dependencies> 中，
     保证该模块编译时能引用 Seata 的类，运行时也能通过模块依赖传递给最终启动的模块：
+      - 单体项目：full-module-system/pom.xml。示例的全局事务入口 DemoSeataTradeService 在该模块中，
+        full-server 已经依赖 full-module-system，会传递获得这些依赖；只加在 full-server/pom.xml 时，full-module-system 编译失败。
+        账户示例所在的 full-module-infra 不直接引用 Seata 的类，不需要添加
       - 微服务项目：参与全局事务的每个服务的 pom.xml（它们既是编译模块，也是最终启动的模块），示例是
         full-module-system/full-module-system-server/pom.xml（发起方）、full-module-infra/full-module-infra-server/pom.xml（参与方）
 

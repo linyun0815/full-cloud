@@ -56,7 +56,9 @@ public class BannerApplicationRunner implements ApplicationRunner {
             // OA 办公自动化
             System.out.println("[OA 协同办公 full-module-oa - 教程][参考 https://cloud.iocoder.cn/oa/build/ 开启]");
             // AI 大模型
-            System.out.println("[AI 大模型 full-module-ai - 教程][参考 https://cloud.iocoder.cn/ai/build/ 开启]");
+            if (!org.springframework.util.ClassUtils.isPresent("cn.full.cloud.module.ai.framework.web.config.AiWebConfiguration", getClass().getClassLoader())) {
+                System.out.println("[AI Agent 平台（SpringAI） full-module-ai - 已禁用][参考 https://cloud.iocoder.cn/ai/build/ 开启]");
+            }
             // IoT 物联网
             System.out.println("[IoT 物联网 full-module-iot - 教程][参考 https://cloud.iocoder.cn/iot/build/ 开启]");
             // IM 即时通讯

@@ -18,9 +18,9 @@ spring:
         slave:
           seata: false # 只追加这一行：slave 从库不参与 AT，不被 Seata 代理；没有配置 slave 时，删除整个 slave 段
         seata_order: # 分布式事务示例的订单库，只有 @DS("seata_order") 的 Mapper、Service 使用
-          url: ${FULL_SEATA_ORDER_URL:jdbc:mysql://127.0.0.1:3306/yudao_seata_order?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true}
-          username: ${FULL_SEATA_DB_USERNAME:root}
-          password: ${FULL_SEATA_DB_PASSWORD:}
+          url: ${YUDAO_SEATA_ORDER_URL:jdbc:mysql://127.0.0.1:3306/yudao_seata_order?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true}
+          username: ${YUDAO_SEATA_DB_USERNAME:root}
+          password: ${YUDAO_SEATA_DB_PASSWORD:}
           seata: true # 参与 AT：被 Seata 代理，本地事务提交时注册分支、写入 undo_log
 
 seata:
@@ -35,7 +35,7 @@ seata:
     vgroup-mapping:
       yudao_seata_demo_group: default # 事务分组 -> Seata Server 集群名
     grouplist:
-      default: ${FULL_SEATA_SERVER_ADDR:127.0.0.1:18091} # Seata Server 地址，端口与启动 Seata Server 时的 SEATA_PORT 一致
+      default: ${YUDAO_SEATA_SERVER_ADDR:127.0.0.1:18091} # Seata Server 地址，端口与启动 Seata Server 时的 SEATA_PORT 一致
   registry:
     type: file # 直连上面的 grouplist，仅用于本机演示；服务的注册发现仍然使用 Nacos，不受影响
   config:
@@ -54,9 +54,9 @@ spring:
         slave:
           seata: false # 只追加这一行：slave 从库不参与 AT，不被 Seata 代理；没有配置 slave 时，删除整个 slave 段
         seata_account: # 分布式事务示例的账户库，只有 @DS("seata_account") 的 Mapper、Service 使用
-          url: ${FULL_SEATA_ACCOUNT_URL:jdbc:mysql://127.0.0.1:3306/yudao_seata_account?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true}
-          username: ${FULL_SEATA_DB_USERNAME:root}
-          password: ${FULL_SEATA_DB_PASSWORD:}
+          url: ${YUDAO_SEATA_ACCOUNT_URL:jdbc:mysql://127.0.0.1:3306/yudao_seata_account?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true}
+          username: ${YUDAO_SEATA_DB_USERNAME:root}
+          password: ${YUDAO_SEATA_DB_PASSWORD:}
           seata: true # 参与 AT：被 Seata 代理，本地事务提交时注册分支、写入 undo_log
 
 seata:
@@ -69,7 +69,7 @@ seata:
     vgroup-mapping:
       yudao_seata_demo_group: default # 事务分组 -> Seata Server 集群名
     grouplist:
-      default: ${FULL_SEATA_SERVER_ADDR:127.0.0.1:18091} # Seata Server 地址，与 system-server 相同
+      default: ${YUDAO_SEATA_SERVER_ADDR:127.0.0.1:18091} # Seata Server 地址，与 system-server 相同
   registry:
     type: file # 直连上面的 grouplist，仅用于本机演示；服务的注册发现仍然使用 Nacos，不受影响
   config:

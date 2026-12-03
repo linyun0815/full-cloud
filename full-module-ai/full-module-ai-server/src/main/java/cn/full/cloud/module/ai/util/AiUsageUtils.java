@@ -5,15 +5,16 @@ import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.exceptions.ExceptionUtil;
 import cn.hutool.core.lang.Opt;
+import cn.hutool.core.lang.func.Func0;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.full.cloud.framework.common.util.collection.SetUtils;
 import cn.full.cloud.framework.common.util.json.JsonUtils;
 import cn.full.cloud.module.ai.enums.model.AiPlatformEnum;
+import cn.full.cloud.module.ai.framework.ai.core.model.openai.OpenAiDelegateChatModel;
 import com.alibaba.cloud.ai.dashscope.spec.DashScopeApiSpec;
-import com.google.genai.JsonSerializable;
-import com.google.genai.types.GenerateContentResponseUsageMetadata;
+import com.anthropic.models.messages.MessageDeltaUsage;
 import com.openai.models.completions.CompletionUsage;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -28,8 +29,9 @@ import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.deepseek.api.DeepSeekApi;
-import org.springframework.ai.google.genai.metadata.GoogleGenAiUsage;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -53,6 +55,26 @@ public class AiUsageUtils {
      * 原生用量 Map 中输出 Token 的候选 KEY，按优先级排列：OpenAI 兼容为 completion_tokens，Anthropic、通义为 output_tokens，及其驼峰写法
      */
     private static final List<String> NATIVE_OUTPUT_KEYS = ListUtil.of("completion_tokens", "output_tokens", "completionTokens", "outputTokens");
+    /**
+     * Anthropic 原生用量 Map 中缓存读取 Token 的候选 KEY，计入完整输入
+     */
+    private static final List<String> ANTHROPIC_CACHE_READ_KEYS = ListUtil.of("cache_read_input_tokens", "cacheReadInputTokens");
+    /**
+     * Anthropic 原生用量 Map 中缓存写入 Token 的候选 KEY，计入完整输入
+     */
+    private static final List<String> ANTHROPIC_CACHE_CREATION_KEYS = ListUtil.of("cache_creation_input_tokens", "cacheCreationInputTokens");
+    /**
+     * OpenAI 兼容原生用量 Map 中输入明细的候选 KEY，其下的 cached_tokens / cachedTokens 为缓存读取，已包含在 prompt_tokens 内
+     */
+    private static final List<String> NATIVE_PROMPT_DETAILS_KEYS = ListUtil.of("prompt_tokens_details", "promptTokensDetails");
+    /**
+     * OpenAI 兼容原生用量 Map 输入明细中缓存读取的候选 KEY
+     */
+    private static final List<String> NATIVE_CACHED_KEYS = ListUtil.of("cached_tokens", "cachedTokens");
+    /**
+     * DeepSeek 原生用量 Map 中缓存命中的候选 KEY，已包含在 prompt_tokens 内
+     */
+    private static final List<String> DEEPSEEK_CACHE_HIT_KEYS = ListUtil.of("prompt_cache_hit_tokens", "promptCacheHitTokens");
 
     /**
      * 标准用量快照
@@ -72,6 +94,16 @@ public class AiUsageUtils {
          * 输出 Token
          */
         private Long outputTokens;
+        /**
+         * 缓存读取 Token：完整输入中命中缓存读取的部分，应为 {@link #inputTokens} 的子集，不含缓存写入
+         *
+         * 只取厂商明确返回的字段：null 表示未返回或无法确认（不能当作 0）；0 表示厂商明确返回 0
+         */
+        private Long cacheReadInputTokens;
+
+        public UsageSnapshot(Long inputTokens, Long outputTokens) {
+            this(inputTokens, outputTokens, null);
+        }
 
         /**
          * 创建未知用量
@@ -87,14 +119,18 @@ public class AiUsageUtils {
     /**
      * 从单个 {@link ChatResponse} 提取标准用量快照，不做估算，不合并流式 chunk
      *
-     * 1. usage 为 null 或 {@link EmptyUsage} 时为未知，不是 0
+     * 1. 无有效 usage 时为未知，不是 0，参见 {@link #isUsagePresent(Usage)}
      * 2. 优先读取原生用量，原生字段为 null 时保持未知
-     * 3. Anthropic 完整输入 = input_tokens + cache_read_input_tokens + cache_creation_input_tokens，基础输入未知时仍未知。
-     *    Spring AI 2.x 的 Anthropic 用量中，promptTokens 只含基础输入，缓存读取、写入由 Usage 单独返回；无法确认缓存分量时也未知
-     * 4. 不使用厂商返回的合计计算用量，缓存、推理等分量不重复计入
-     * 5. Gemini 完整输入 = promptTokenCount + toolUsePromptTokenCount，输出 = candidatesTokenCount + thoughtsTokenCount，
-     *    与 OpenAI 兼容层的 completion_tokens 一致。带工具续调用时，ChatClient 累加多轮用量后不再保留工具提示、思考分量，
-     *    只在可确认时返回，参见 {@link #isGeminiAccumulatedUsageComplete}
+     * 3. Anthropic 完整输入 = input_tokens + cache_read_input_tokens + cache_creation_input_tokens，基础输入未知时仍未知
+     * 4. 不读取厂商返回的合计，缓存、推理等分量不重复计入
+     * 5. 缓存读取只取已核实「包含在完整输入内」的显式字段：
+     *    Anthropic 官方 SDK cache_read_input_tokens（流式 message_delta 未返回时沿用同一轮 message_start 的值）、
+     *    OpenAI 官方 SDK（含复用其客户端的厂商）prompt_tokens_details.cached_tokens、
+     *    DeepSeek SDK prompt_tokens_details.cached_tokens（SDK 的 Usage 不含顶层 prompt_cache_hit_tokens，解码时丢弃，保持未知）、
+     *    原生用量 Map 的 prompt_tokens_details.cached_tokens / prompt_cache_hit_tokens；
+     *    其余厂商、框架聚合后丢失原生用量、字段无法解析时为 null。除 Anthropic message_delta 外不使用 {@link Usage#getCacheReadInputTokens()} 兜底，
+     *    避免框架累加（null 按 0 补齐）或未知实现的默认值被当成明确返回
+     * 6. 空的原生用量 Map 为未知
      *
      * @param response 模型响应，可以为 null
      * @param platform 平台，参见 {@link AiPlatformEnum#getPlatform()}
@@ -120,47 +156,42 @@ public class AiUsageUtils {
         // 3. 已知厂商的原生 record，保留 null 语义（OpenAI 官方 SDK 的用量字段必填，走第 5 步的标准 getter）
         switch (nativeUsage) {
             case DeepSeekApi.Usage deepSeekUsage -> {
-                return new UsageSnapshot(Convert.toLong(deepSeekUsage.promptTokens()), Convert.toLong(deepSeekUsage.completionTokens()));
+                DeepSeekApi.Usage.PromptTokensDetails details = deepSeekUsage.promptTokensDetails();
+                return new UsageSnapshot(Convert.toLong(deepSeekUsage.promptTokens()), Convert.toLong(deepSeekUsage.completionTokens()),
+                        details != null ? Convert.toLong(details.cachedTokens()) : null);
             }
             case DashScopeApiSpec.TokenUsage dashScopeUsage -> {
+                // 通义的缓存明细口径未核实，缓存读取保持未知
                 return new UsageSnapshot(Convert.toLong(dashScopeUsage.inputTokens()), Convert.toLong(dashScopeUsage.outputTokens()));
-            }
-            case GenerateContentResponseUsageMetadata geminiUsage -> {
-                // Gemini 原生客户端：工具提示、思考 Token 单独返回，标准 getter 的 promptTokens、completionTokens 不含，这里分别计入输入、输出
-                return new UsageSnapshot(sumGeminiInput(geminiUsage.promptTokenCount().orElse(null), geminiUsage.toolUsePromptTokenCount().orElse(null)),
-                        sumGeminiOutput(geminiUsage.candidatesTokenCount().orElse(null), geminiUsage.thoughtsTokenCount().orElse(null)));
             }
             case null, default -> {
             }
         }
-        if (StrUtil.equals(platform, AiPlatformEnum.GEMINI.getPlatform()) && nativeUsage == null) {
-            // Gemini 多轮累加用量：Spring AI 2.x 的 ChatClient 带工具续调用时，把各轮用量累加为原生用量为 null 的 DefaultUsage
-            return isGeminiAccumulatedUsageComplete(usage.getPromptTokens(), usage.getCompletionTokens(), usage.getTotalTokens())
-                    ? new UsageSnapshot(Convert.toLong(usage.getPromptTokens()), Convert.toLong(usage.getCompletionTokens()))
-                    : UsageSnapshot.unknown();
-        }
-
-        // 4. Map 原生用量，含任一标准 KEY 时以 Map 为准，缺少的一项保持未知
+        // 4. Map 原生用量，含任一标准 KEY 时以 Map 为准，缺少的一项保持未知；缓存读取只取 OpenAI / DeepSeek 兼容的、包含在输入内的字段
         if (nativeUsage instanceof Map<?, ?> nativeMap && containsAnyStandardKey(nativeMap)) {
-            return new UsageSnapshot(getFirstLong(nativeMap, NATIVE_INPUT_KEYS), getFirstLong(nativeMap, NATIVE_OUTPUT_KEYS));
+            return new UsageSnapshot(getFirstLong(nativeMap, NATIVE_INPUT_KEYS), getFirstLong(nativeMap, NATIVE_OUTPUT_KEYS),
+                    isStrictTokens(nativeMap) ? getNativeMapCacheReadTokens(nativeMap) : null);
         }
 
-        // 5. 无原生用量或未知类型，使用标准 getter
+        // 5. 无原生用量或未知类型，使用标准 getter；OpenAI 官方 SDK 的缓存读取直接读原生 Optional，其余未知
+        Long cacheReadTokens = null;
+        if (nativeUsage instanceof CompletionUsage completionUsage) {
+            cacheReadTokens = Opt.ofTry(() -> completionUsage.promptTokensDetails()
+                    .flatMap(CompletionUsage.PromptTokensDetails::cachedTokens).orElse(null)).get();
+        }
         return new UsageSnapshot(Convert.toLong(Opt.ofTry(usage::getPromptTokens).get()),
-                Convert.toLong(Opt.ofTry(usage::getCompletionTokens).get()));
+                Convert.toLong(Opt.ofTry(usage::getCompletionTokens).get()), cacheReadTokens);
     }
 
     /**
      * 是否为有效用量
      *
      * 1. null、{@link EmptyUsage} 无效
-     * 2. Spring AI 2.x 的 Gemini 在响应没有 usageMetadata 时，仍返回全 0 的 {@link GoogleGenAiUsage}（原生用量为 null），
-     *    不是厂商明确返回的 0，同样无效
-     * 3. Spring AI 2.x 的 OpenAI（及复用其客户端的 Grok 等）流式 chunk 没有 usage 时，用只含三项 0 的 {@link CompletionUsage} 占位，
+     * 2. Spring AI 2.x 的 OpenAI（及复用其客户端的 Grok 等）流式 chunk 没有 usage 时，用只含三项 0 的 {@link CompletionUsage} 占位，
      *    同样无效。厂商明确返回的 usage 带 prompt_tokens_details 等字段时，与占位不相等，仍然有效；
      *    只返回三项 0 时，SDK 解析结果与占位完全相同，无法区分，按未知处理
      *
-     * @param usage 用量
+     * @param usage 用量，可以为 null
      * @return 是否有效
      */
     public static boolean isUsagePresent(Usage usage) {
@@ -168,9 +199,6 @@ public class AiUsageUtils {
             return false;
         }
         Object nativeUsage = Opt.ofTry(usage::getNativeUsage).get();
-        if (usage instanceof GoogleGenAiUsage && nativeUsage == null) {
-            return false;
-        }
         return !OPENAI_STREAM_PLACEHOLDER_USAGE.equals(nativeUsage);
     }
 
@@ -183,61 +211,11 @@ public class AiUsageUtils {
             .promptTokens(0).completionTokens(0).totalTokens(0).build();
 
     /**
-     * Gemini 多轮累加用量是否可确认
-     *
-     * 每轮的 totalTokenCount = promptTokenCount + toolUsePromptTokenCount + candidatesTokenCount + thoughtsTokenCount，
-     * 累加后只剩 Σprompt、Σcandidates、合计，工具提示（输入）与思考（输出）混在「合计 - Σprompt - Σcandidates」的差值中，无法拆分。
-     * 因此差值为 0 时，输入、输出都可确认；差值不为 0、或合计缺失时，输入、输出都未知，不把 Σprompt 当成完整输入，也不估算差值
-     *
-     * @param promptTokens     累加的 promptTokenCount
-     * @param completionTokens 累加的 candidatesTokenCount
-     * @param totalTokens      累加合计
-     * @return 是否可确认
-     */
-    private static boolean isGeminiAccumulatedUsageComplete(Integer promptTokens, Integer completionTokens, Integer totalTokens) {
-        return promptTokens != null && completionTokens != null && totalTokens != null
-                && totalTokens == promptTokens + completionTokens;
-    }
-
-    /**
-     * 计算 Gemini 完整输入 Token
-     *
-     * @param promptTokens        基础输入，null 时完整输入未知
-     * @param toolUsePromptTokens 工具提示输入，null 表示未返回（Gemini 不返回值为 0 的字段）
-     * @return 完整输入 Token
-     */
-    private static Long sumGeminiInput(Integer promptTokens, Integer toolUsePromptTokens) {
-        if (promptTokens == null) {
-            return null;
-        }
-        return (long) promptTokens + ObjUtil.defaultIfNull(toolUsePromptTokens, 0);
-    }
-
-    /**
-     * 计算 Gemini 输出 Token
-     *
-     * @param candidatesTokens 候选输出，null 表示未返回
-     * @param thoughtsTokens   思考输出，null 表示未返回
-     * @return 输出 Token；两者都未返回时为 null
-     */
-    private static Long sumGeminiOutput(Integer candidatesTokens, Integer thoughtsTokens) {
-        if (candidatesTokens == null && thoughtsTokens == null) {
-            return null;
-        }
-        return (long) ObjUtil.defaultIfNull(candidatesTokens, 0) + ObjUtil.defaultIfNull(thoughtsTokens, 0);
-    }
-
-    /**
      * 计算 Anthropic 完整输入 Token
      *
-     * 1. 同步：原生用量是完整的 Message Usage，缓存字段未返回表示没有缓存分量
-     * 2. 流式（原生用量为 message_delta 的 MessageDeltaUsage）、或无原生用量：缓存字段都返回才可计算，否则完整输入未知。
-     *    原因：Spring AI 2.0.1 流式时只从 message_delta 读取缓存，message_start 中的缓存读取、写入被丢弃，不能当成 0
-     *
      * @param inputTokens         基础输入，null 时完整输入未知
-     * @param cacheReadTokens     缓存读取
-     * @param cacheCreationTokens 缓存写入
-     * @param completeUsage       是否为完整的 Message Usage
+     * @param cacheReadTokens     缓存读取，null 表示没有缓存分量
+     * @param cacheCreationTokens 缓存写入，null 表示没有缓存分量
      * @return 完整输入 Token
      */
     private static Long sumAnthropicInput(Long inputTokens, Long cacheReadTokens, Long cacheCreationTokens,
@@ -269,6 +247,95 @@ public class AiUsageUtils {
      * @param keys 候选 KEY，按优先级排列
      * @return Token 数；KEY 都不存在或值为 null 时为 null
      */
+    private static Long getOptionalLong(Func0<Optional<Long>> accessor, Supplier<Long> absent) {
+        Optional<Long> value;
+        try {
+            value = accessor.call();
+        } catch (Exception ex) {
+            return null;
+        }
+        if (value != null && value.isPresent()) {
+            return value.get();
+        }
+        return absent != null ? absent.get() : null;
+    }
+
+    /**
+     * 读取 OpenAI / DeepSeek 兼容原生用量 Map 中的缓存读取 Token：prompt_tokens_details.cached_tokens 优先，其次 prompt_cache_hit_tokens
+     *
+     * @param map 原生用量
+     * @return 缓存读取 Token；都不存在或值为 null 时为 null
+     */
+    private static Long getNativeMapCacheReadTokens(Map<?, ?> map) {
+        String detailsKey = CollUtil.findOne(NATIVE_PROMPT_DETAILS_KEYS, map::containsKey);
+        Object details = detailsKey != null ? map.get(detailsKey) : null;
+        if (details instanceof Map) {
+            Long cachedTokens = getFirstCacheLong((Map<?, ?>) details, NATIVE_CACHED_KEYS);
+            if (cachedTokens != null) {
+                return cachedTokens;
+            }
+        }
+        return getFirstCacheLong(map, DEEPSEEK_CACHE_HIT_KEYS);
+    }
+
+    /**
+     * 原生用量 Map 的基础输入、输出是否都是合法非负整数，参见 {@link #parseNonNegativeLong(Object)}
+     */
+    private static boolean isStrictTokens(Map<?, ?> map) {
+        return getFirstCacheLong(map, NATIVE_INPUT_KEYS) != null && getFirstCacheLong(map, NATIVE_OUTPUT_KEYS) != null;
+    }
+
+    /**
+     * 原生用量 Map 的可选字段是否未提供、为 null，或为合法非负整数
+     */
+    private static boolean isStrictTokenOrAbsent(Map<?, ?> map, List<String> keys) {
+        String key = CollUtil.findOne(keys, map::containsKey);
+        return key == null || map.get(key) == null || parseNonNegativeLong(map.get(key)) != null;
+    }
+
+    /**
+     * 按候选 KEY 顺序，严格读取原生用量 Map 中的缓存 Token
+     *
+     * 与 {@link #getFirstLong(Map, List)} 不同，不做宽松转换：Boolean、小数、负数、溢出、非法类型都为 null，
+     * 避免 false、0.5 等被转换成明确返回的 0
+     */
+    private static Long getFirstCacheLong(Map<?, ?> map, List<String> keys) {
+        String key = CollUtil.findOne(keys, map::containsKey);
+        return key != null ? parseNonNegativeLong(map.get(key)) : null;
+    }
+
+    /**
+     * 严格解析非负整数：整数类型、整数值的小数类型（如 3.0）、纯数字字符串
+     *
+     * 不使用 Hutool 的 Convert.toLong：它会把 0.5 截断为 0、false 与 NaN 转为 0、"12abc" 转为 12，
+     * 超出 long 的值回绕或封顶，会把未知值误记为缓存 0 或错误的 Token 数
+     *
+     * @return 非负整数；其余情况为 null
+     */
+    private static Long parseNonNegativeLong(Object value) {
+        BigDecimal number;
+        try {
+            if (value instanceof Long || value instanceof Integer || value instanceof Short || value instanceof Byte) {
+                number = BigDecimal.valueOf(((Number) value).longValue());
+            } else if (value instanceof BigInteger) {
+                number = new BigDecimal((BigInteger) value);
+            } else if (value instanceof Number) {
+                // Double、Float、BigDecimal：NaN、Infinity 构造时抛异常
+                number = new BigDecimal(value.toString());
+            } else if (value instanceof CharSequence && StrUtil.isNumeric((CharSequence) value)) {
+                number = new BigDecimal(value.toString());
+            } else {
+                return null;
+            }
+            if (number.signum() < 0 || number.stripTrailingZeros().scale() > 0) {
+                return null;
+            }
+            return number.longValueExact();
+        } catch (NumberFormatException | ArithmeticException ex) {
+            return null;
+        }
+    }
+
     private static Long getFirstLong(Map<?, ?> map, List<String> keys) {
         String key = CollUtil.findOne(keys, map::containsKey);
         return key != null ? Convert.toLong(map.get(key)) : null;
@@ -296,7 +363,8 @@ public class AiUsageUtils {
     /**
      * generation 扩展属性中排除的 KEY：属于生成正文，已在业务表保存
      */
-    private static final Set<String> EXCLUDED_GENERATION_METADATA_KEYS = SetUtils.asSet("reasoningContent");
+    private static final Set<String> EXCLUDED_GENERATION_METADATA_KEYS = SetUtils.asSet(
+            OpenAiDelegateChatModel.REASONING_CONTENT, OpenAiDelegateChatModel.REASONING_CONTENT_DELTA);
 
     /**
      * 将 {@link ChatResponse} 的元数据转换为 JSON 值快照
@@ -474,42 +542,7 @@ public class AiUsageUtils {
      * @return JSON 值
      */
     private static Object toJsonValue(Object value) {
-        if (value == null) {
-            return null;
-        }
-        // 1. 官方 SDK 对象：基于 Jackson 2 注解（JsonField 等），用 SDK 自带的序列化，再读回成 Map / List
-        String sdkJson = toSdkJson(value);
-        if (sdkJson != null) {
-            return JsonUtils.parseObject(sdkJson, Object.class);
-        }
-        // 2. 其它对象：Jackson 3 已内置 Optional 等 JDK 8 类型的支持
-        return JsonUtils.getObjectMapper().convertValue(value, Object.class);
-    }
-
-    /**
-     * 使用官方 SDK 自带的序列化，把 SDK 对象转换为 JSON 字符串
-     *
-     * Spring AI 2.x 的 OpenAI、Anthropic、Google GenAI 基于官方 SDK，原生用量等元数据是 SDK 对象
-     *
-     * @param value 对象
-     * @return JSON 字符串；不是这几个 SDK 的对象时返回 null
-     */
-    private static String toSdkJson(Object value) {
-        if (value instanceof JsonSerializable jsonSerializable) {
-            return jsonSerializable.toJson();
-        }
-        String className = value.getClass().getName();
-        try {
-            if (className.startsWith("com.openai.")) {
-                return com.openai.core.ObjectMappers.jsonMapper().writeValueAsString(value);
-            }
-            if (className.startsWith("com.anthropic.")) {
-                return com.anthropic.core.ObjectMappers.jsonMapper().writeValueAsString(value);
-            }
-        } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
-            throw new IllegalStateException("SDK 对象序列化失败：" + className, ex);
-        }
-        return null;
+        return value != null ? JsonUtils.getObjectMapper().convertValue(value, Object.class) : null;
     }
 
     /**

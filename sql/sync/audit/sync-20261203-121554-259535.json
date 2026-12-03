@@ -1,0 +1,2680 @@
+{
+  "sync_id": "20261203-121554-259535",
+  "tool_version": 1,
+  "operation_time": "2026-12-03T12:15:54+08:00",
+  "upstream_version": "2026.11-jdk25-SNAPSHOT",
+  "previous_version": "2026.11-jdk25-SNAPSHOT",
+  "sources": {
+    "code_root": "D:/work/personal/_upstream_sync/merge-repo"
+  },
+  "renames": [],
+  "changes": [
+    {
+      "action": "alter_columns",
+      "table": "ai_image",
+      "origin": "backfill",
+      "target_file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "status": "",
+      "change_hash": "fdef80de9656458c",
+      "column_changes": [
+        {
+          "action": "add_column",
+          "column": "provider_id",
+          "definition": "`provider_id` bigint NULL DEFAULT NULL COMMENT '提交时使用的模型供应商编号，后续的按钮动作、同步沿用 关联 AiModelProviderDO#getId()'",
+          "origin": "backfill",
+          "review": null
+        }
+      ],
+      "index_changes": [],
+      "data_added": 0,
+      "data_removed": 0,
+      "new_inserts": 0,
+      "note": "",
+      "needs_review": [],
+      "before": null,
+      "after": {
+        "name": "ai_image",
+        "comment": "AI 绘画",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "",
+            "comment": "编号",
+            "extra": "AUTO_INCREMENT"
+          },
+          {
+            "name": "user_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "用户编号 关联 AdminUserRespDTO#getId()",
+            "extra": ""
+          },
+          {
+            "name": "prompt",
+            "type": "text",
+            "nullable": true,
+            "default": "null",
+            "comment": "提示词",
+            "extra": ""
+          },
+          {
+            "name": "negative_prompt",
+            "type": "text",
+            "nullable": true,
+            "default": "null",
+            "comment": "不希望出现的内容（反向提示词） Midjourney 拼接为 --no；硅基流动映射为 negative_prompt",
+            "extra": ""
+          },
+          {
+            "name": "input_images",
+            "type": "json",
+            "nullable": true,
+            "default": "null",
+            "comment": "输入图片：参考图、融图、换脸、cref、sref、蒙版",
+            "extra": ""
+          },
+          {
+            "name": "platform",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "平台 枚举 AiPlatformEnum",
+            "extra": ""
+          },
+          {
+            "name": "mode",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "生成方式 枚举 AiImageModeEnum",
+            "extra": ""
+          },
+          {
+            "name": "model_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型编号 关联 AiModelDO#getId()",
+            "extra": ""
+          },
+          {
+            "name": "model",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型标识 冗余 AiModelDO#getModel()",
+            "extra": ""
+          },
+          {
+            "name": "provider_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "提交时使用的模型供应商编号，后续的按钮动作、同步沿用 关联 AiModelProviderDO#getId()",
+            "extra": ""
+          },
+          {
+            "name": "width",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "图片宽度",
+            "extra": ""
+          },
+          {
+            "name": "height",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "图片高度",
+            "extra": ""
+          },
+          {
+            "name": "status",
+            "type": "tinyint",
+            "nullable": true,
+            "default": "null",
+            "comment": "生成状态 枚举 AiImageStatusEnum",
+            "extra": ""
+          },
+          {
+            "name": "progress",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "进度，0-100",
+            "extra": ""
+          },
+          {
+            "name": "finish_time",
+            "type": "datetime",
+            "nullable": true,
+            "default": "null",
+            "comment": "完成时间",
+            "extra": ""
+          },
+          {
+            "name": "error_message",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "绘画错误信息",
+            "extra": ""
+          },
+          {
+            "name": "pic_url",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "图片地址",
+            "extra": ""
+          },
+          {
+            "name": "public_status",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否公开",
+            "extra": ""
+          },
+          {
+            "name": "options",
+            "type": "json",
+            "nullable": true,
+            "default": "null",
+            "comment": "通用模型的绘制参数 只用于 OpenAI、通义、硅基、Stability 等通用模型",
+            "extra": ""
+          },
+          {
+            "name": "midjourney_options",
+            "type": "json",
+            "nullable": true,
+            "default": "null",
+            "comment": "Midjourney 的绘制参数 只用于 platform = AiPlatformEnum#MIDJOURNEY",
+            "extra": ""
+          },
+          {
+            "name": "seedream_options",
+            "type": "json",
+            "nullable": true,
+            "default": "null",
+            "comment": "Seedream 的绘制参数 只用于 platform = AiPlatformEnum#BYTEDANCE",
+            "extra": ""
+          },
+          {
+            "name": "task_id",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "上游服务商的任务编号 1. midjourney proxy：关联的 task id，不唯一（提交返回 21 时会复用已有任务）",
+            "extra": ""
+          },
+          {
+            "name": "parent_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "来源记录编号：Midjourney 按钮动作、局部重绘的来源 关联 AiImageDO#getId()",
+            "extra": ""
+          },
+          {
+            "name": "creator",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "创建者",
+            "extra": ""
+          },
+          {
+            "name": "create_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "创建时间",
+            "extra": ""
+          },
+          {
+            "name": "updater",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "更新者",
+            "extra": ""
+          },
+          {
+            "name": "update_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "更新时间",
+            "extra": "ON UPDATE CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "deleted",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否删除",
+            "extra": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "PRIMARY",
+            "columns": [
+              "id"
+            ],
+            "unique": true,
+            "kind": "primary"
+          }
+        ]
+      },
+      "routine": null,
+      "old_routine": null
+    },
+    {
+      "action": "alter_columns",
+      "table": "ai_knowledge",
+      "origin": "backfill",
+      "target_file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "status": "",
+      "change_hash": "0c12d4f0143f29f1",
+      "column_changes": [
+        {
+          "action": "add_column",
+          "column": "avatar",
+          "definition": "`avatar` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '头像'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "dedup_config",
+          "definition": "`dedup_config` json NULL DEFAULT NULL COMMENT '上传去重配置；为空按默认值处理'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "user_id",
+          "definition": "`user_id` bigint NULL DEFAULT NULL COMMENT '创建用户编号 关联 AdminUserDO 的 id 字段；创建时取登录用户'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "public_status",
+          "definition": "`public_status` bit(1) NOT NULL DEFAULT b'0' COMMENT '是否公开到广场 公开后同租户用户可在 Agent 中绑定；仅管理员可上架、下架'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "retrieval_mode",
+          "definition": "`retrieval_mode` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '检索模式'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "rerank_model_id",
+          "definition": "`rerank_model_id` bigint NULL DEFAULT NULL COMMENT '重排模型编号，为空表示不重排 关联 AiModelDO#getId()'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "rerank_model",
+          "definition": "`rerank_model` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '重排模型标识 冗余 AiModelDO#getModel()'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "search_config",
+          "definition": "`search_config` json NULL DEFAULT NULL COMMENT '检索配置'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "search_index_status",
+          "definition": "`search_index_status` int NULL DEFAULT NULL COMMENT '全文索引状态'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "parse_config",
+          "definition": "`parse_config` json NULL DEFAULT NULL COMMENT '解析配置；为空表示内置解析加默认选项'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "ocr_model_id",
+          "definition": "`ocr_model_id` bigint NULL DEFAULT NULL COMMENT '图片文字识别（OCR）模型编号，是否调用看 ParseConfig#getImageOcrEnabled() 关联 AiModelDO#getId()'",
+          "origin": "backfill",
+          "review": null
+        }
+      ],
+      "index_changes": [],
+      "data_added": 0,
+      "data_removed": 0,
+      "new_inserts": 0,
+      "note": "",
+      "needs_review": [],
+      "before": null,
+      "after": {
+        "name": "ai_knowledge",
+        "comment": "AI 知识库",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "",
+            "comment": "编号",
+            "extra": "AUTO_INCREMENT"
+          },
+          {
+            "name": "name",
+            "type": "varchar(255)",
+            "nullable": true,
+            "default": "null",
+            "comment": "知识库名称",
+            "extra": ""
+          },
+          {
+            "name": "description",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "知识库描述",
+            "extra": ""
+          },
+          {
+            "name": "avatar",
+            "type": "varchar(256)",
+            "nullable": true,
+            "default": "null",
+            "comment": "头像",
+            "extra": ""
+          },
+          {
+            "name": "status",
+            "type": "tinyint",
+            "nullable": true,
+            "default": "null",
+            "comment": "状态",
+            "extra": ""
+          },
+          {
+            "name": "dedup_config",
+            "type": "json",
+            "nullable": true,
+            "default": "null",
+            "comment": "上传去重配置；为空按默认值处理",
+            "extra": ""
+          },
+          {
+            "name": "user_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "创建用户编号 关联 AdminUserDO 的 id 字段；创建时取登录用户",
+            "extra": ""
+          },
+          {
+            "name": "public_status",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否公开到广场 公开后同租户用户可在 Agent 中绑定；仅管理员可上架、下架",
+            "extra": ""
+          },
+          {
+            "name": "retrieval_mode",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "检索模式",
+            "extra": ""
+          },
+          {
+            "name": "embedding_model_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "向量模型编号 关联 AiModelDO#getId()",
+            "extra": ""
+          },
+          {
+            "name": "rerank_model_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "重排模型编号，为空表示不重排 关联 AiModelDO#getId()",
+            "extra": ""
+          },
+          {
+            "name": "rerank_model",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "重排模型标识 冗余 AiModelDO#getModel()",
+            "extra": ""
+          },
+          {
+            "name": "search_config",
+            "type": "json",
+            "nullable": true,
+            "default": "null",
+            "comment": "检索配置",
+            "extra": ""
+          },
+          {
+            "name": "search_index_status",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "全文索引状态",
+            "extra": ""
+          },
+          {
+            "name": "parse_config",
+            "type": "json",
+            "nullable": true,
+            "default": "null",
+            "comment": "解析配置；为空表示内置解析加默认选项",
+            "extra": ""
+          },
+          {
+            "name": "ocr_model_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "图片文字识别（OCR）模型编号，是否调用看 ParseConfig#getImageOcrEnabled() 关联 AiModelDO#getId()",
+            "extra": ""
+          },
+          {
+            "name": "creator",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "创建者",
+            "extra": ""
+          },
+          {
+            "name": "create_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "创建时间",
+            "extra": ""
+          },
+          {
+            "name": "updater",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "更新者",
+            "extra": ""
+          },
+          {
+            "name": "update_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "更新时间",
+            "extra": "ON UPDATE CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "deleted",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否删除",
+            "extra": ""
+          },
+          {
+            "name": "tenant_id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "0",
+            "comment": "租户编号",
+            "extra": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "PRIMARY",
+            "columns": [
+              "id"
+            ],
+            "unique": true,
+            "kind": "primary"
+          }
+        ]
+      },
+      "routine": null,
+      "old_routine": null
+    },
+    {
+      "action": "alter_columns",
+      "table": "ai_knowledge_document",
+      "origin": "backfill",
+      "target_file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "status": "",
+      "change_hash": "7cce4367e06fbda8",
+      "column_changes": [
+        {
+          "action": "add_column",
+          "column": "replace_document_id",
+          "definition": "`replace_document_id` bigint NULL DEFAULT NULL COMMENT '覆盖导入：待替换的旧文档编号 关联 AiKnowledgeDocumentDO#getId()；新文档处理成功、且旧文档删除成功后清空，删除失败保留以便再次处理时重试'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "process_status",
+          "definition": "`process_status` int NULL DEFAULT NULL COMMENT '处理状态'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "process_error_message",
+          "definition": "`process_error_message` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '最近一次失败的可展示消息，重试开始或成功时清空'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "process_duration",
+          "definition": "`process_duration` bigint NULL DEFAULT NULL COMMENT '最近一次主流程耗时，单位毫秒'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "process_metadata",
+          "definition": "`process_metadata` json NULL DEFAULT NULL COMMENT '文档处理信息：本次实际使用的解析配置、解析引擎返回的信息、自动分段实际选用的切分器'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "chunk_count",
+          "definition": "`chunk_count` int NULL DEFAULT NULL COMMENT '当前文档未删除的分段总数（含停用分段）'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "chunk_strategy",
+          "definition": "`chunk_strategy` int NULL DEFAULT NULL COMMENT '分段方式'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "chunk_max_tokens",
+          "definition": "`chunk_max_tokens` int NULL DEFAULT NULL COMMENT '分段最大 Token 数'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "chunk_overlap_tokens",
+          "definition": "`chunk_overlap_tokens` int NULL DEFAULT NULL COMMENT '分段重叠 Token 数；为空按切分器默认值，处理后回写实际生效值'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "delimiter",
+          "definition": "`delimiter` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '分隔符：单个字面量，AiKnowledgeChunkStrategyEnum#DELIMITER 时必填'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "chunk_regex",
+          "definition": "`chunk_regex` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '正则：AiKnowledgeChunkStrategyEnum#REGEX 时必填'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "chunk_model_id",
+          "definition": "`chunk_model_id` bigint NULL DEFAULT NULL COMMENT '智能分段使用的对话模型编号：AiKnowledgeChunkStrategyEnum#SMART 时必填'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "file_type",
+          "definition": "`file_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '文件格式，例如 pdf、docx'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "file_size",
+          "definition": "`file_size` bigint NULL DEFAULT NULL COMMENT '原文件字节数'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "source",
+          "definition": "`source` int NULL DEFAULT NULL COMMENT '导入方式'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "content_hash",
+          "definition": "`content_hash` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '解析文本的 SHA-256'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "page_count",
+          "definition": "`page_count` int NULL DEFAULT NULL COMMENT '总页数'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "element_count",
+          "definition": "`element_count` int NULL DEFAULT NULL COMMENT '结构元素数量'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "table_count",
+          "definition": "`table_count` int NULL DEFAULT NULL COMMENT '表格数量'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "image_count",
+          "definition": "`image_count` int NULL DEFAULT NULL COMMENT '入库图片数'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "md_content",
+          "definition": "`md_content` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '结构化解析产出的 Markdown'",
+          "origin": "backfill",
+          "review": null
+        }
+      ],
+      "index_changes": [],
+      "data_added": 0,
+      "data_removed": 0,
+      "new_inserts": 0,
+      "note": "",
+      "needs_review": [],
+      "before": null,
+      "after": {
+        "name": "ai_knowledge_document",
+        "comment": "AI 知识库-文档 DO 检索、解析、去重配置在知识库上（AiKnowledgeDO#getSearchConfig()、AiKnowledgeDO#getParseConfig()、 AiKnowledgeDO#getDedupConfig()）；文档只保存分段规则的平铺字段，以及实际处理时的快照（Metadata）",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "",
+            "comment": "编号",
+            "extra": "AUTO_INCREMENT"
+          },
+          {
+            "name": "knowledge_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "知识库编号",
+            "extra": ""
+          },
+          {
+            "name": "name",
+            "type": "varchar(255)",
+            "nullable": true,
+            "default": "null",
+            "comment": "文档名称",
+            "extra": ""
+          },
+          {
+            "name": "url",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "文件 URL",
+            "extra": ""
+          },
+          {
+            "name": "content",
+            "type": "text",
+            "nullable": true,
+            "default": "null",
+            "comment": "内容（解析后的纯文本，用于分段）",
+            "extra": ""
+          },
+          {
+            "name": "content_length",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "文档长度",
+            "extra": ""
+          },
+          {
+            "name": "tokens",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "文档 token 数量",
+            "extra": ""
+          },
+          {
+            "name": "retrieval_count",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "召回次数",
+            "extra": ""
+          },
+          {
+            "name": "replace_document_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "覆盖导入：待替换的旧文档编号 关联 AiKnowledgeDocumentDO#getId()；新文档处理成功、且旧文档删除成功后清空，删除失败保留以便再次处理时重试",
+            "extra": ""
+          },
+          {
+            "name": "process_status",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "处理状态",
+            "extra": ""
+          },
+          {
+            "name": "process_error_message",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "最近一次失败的可展示消息，重试开始或成功时清空",
+            "extra": ""
+          },
+          {
+            "name": "process_duration",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "最近一次主流程耗时，单位毫秒",
+            "extra": ""
+          },
+          {
+            "name": "process_metadata",
+            "type": "json",
+            "nullable": true,
+            "default": "null",
+            "comment": "文档处理信息：本次实际使用的解析配置、解析引擎返回的信息、自动分段实际选用的切分器",
+            "extra": ""
+          },
+          {
+            "name": "chunk_count",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "当前文档未删除的分段总数（含停用分段）",
+            "extra": ""
+          },
+          {
+            "name": "chunk_strategy",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "分段方式",
+            "extra": ""
+          },
+          {
+            "name": "chunk_max_tokens",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "分段最大 Token 数",
+            "extra": ""
+          },
+          {
+            "name": "chunk_overlap_tokens",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "分段重叠 Token 数；为空按切分器默认值，处理后回写实际生效值",
+            "extra": ""
+          },
+          {
+            "name": "delimiter",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "分隔符：单个字面量，AiKnowledgeChunkStrategyEnum#DELIMITER 时必填",
+            "extra": ""
+          },
+          {
+            "name": "chunk_regex",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "正则：AiKnowledgeChunkStrategyEnum#REGEX 时必填",
+            "extra": ""
+          },
+          {
+            "name": "chunk_model_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "智能分段使用的对话模型编号：AiKnowledgeChunkStrategyEnum#SMART 时必填",
+            "extra": ""
+          },
+          {
+            "name": "file_type",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "文件格式，例如 pdf、docx",
+            "extra": ""
+          },
+          {
+            "name": "file_size",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "原文件字节数",
+            "extra": ""
+          },
+          {
+            "name": "source",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "导入方式",
+            "extra": ""
+          },
+          {
+            "name": "content_hash",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "解析文本的 SHA-256",
+            "extra": ""
+          },
+          {
+            "name": "page_count",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "总页数",
+            "extra": ""
+          },
+          {
+            "name": "element_count",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "结构元素数量",
+            "extra": ""
+          },
+          {
+            "name": "table_count",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "表格数量",
+            "extra": ""
+          },
+          {
+            "name": "image_count",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "入库图片数",
+            "extra": ""
+          },
+          {
+            "name": "md_content",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "结构化解析产出的 Markdown",
+            "extra": ""
+          },
+          {
+            "name": "creator",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "创建者",
+            "extra": ""
+          },
+          {
+            "name": "create_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "创建时间",
+            "extra": ""
+          },
+          {
+            "name": "updater",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "更新者",
+            "extra": ""
+          },
+          {
+            "name": "update_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "更新时间",
+            "extra": "ON UPDATE CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "deleted",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否删除",
+            "extra": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "PRIMARY",
+            "columns": [
+              "id"
+            ],
+            "unique": true,
+            "kind": "primary"
+          }
+        ]
+      },
+      "routine": null,
+      "old_routine": null
+    },
+    {
+      "action": "alter_columns",
+      "table": "ai_model",
+      "origin": "backfill",
+      "target_file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "status": "",
+      "change_hash": "eaeca5ea9bbd37bf",
+      "column_changes": [
+        {
+          "action": "add_column",
+          "column": "provider_id",
+          "definition": "`provider_id` bigint NULL DEFAULT NULL COMMENT '模型供应商编号 关联 AiModelProviderDO#getId()'",
+          "origin": "backfill",
+          "review": null
+        }
+      ],
+      "index_changes": [],
+      "data_added": 0,
+      "data_removed": 0,
+      "new_inserts": 0,
+      "note": "",
+      "needs_review": [],
+      "before": null,
+      "after": {
+        "name": "ai_model",
+        "comment": "AI 模型 DO 默认模型：#status 为开启，并且 #sort 排序第一",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "",
+            "comment": "编号",
+            "extra": "AUTO_INCREMENT"
+          },
+          {
+            "name": "provider_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型供应商编号 关联 AiModelProviderDO#getId()",
+            "extra": ""
+          },
+          {
+            "name": "name",
+            "type": "varchar(255)",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型名称",
+            "extra": ""
+          },
+          {
+            "name": "description",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型简介",
+            "extra": ""
+          },
+          {
+            "name": "icon_url",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型图标地址",
+            "extra": ""
+          },
+          {
+            "name": "model",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型标志",
+            "extra": ""
+          },
+          {
+            "name": "platform",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "平台 枚举 AiPlatformEnum",
+            "extra": ""
+          },
+          {
+            "name": "type",
+            "type": "tinyint",
+            "nullable": true,
+            "default": "null",
+            "comment": "类型 枚举 AiModelTypeEnum",
+            "extra": ""
+          },
+          {
+            "name": "sort",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "排序值",
+            "extra": ""
+          },
+          {
+            "name": "status",
+            "type": "tinyint",
+            "nullable": true,
+            "default": "null",
+            "comment": "状态 枚举 CommonStatusEnum",
+            "extra": ""
+          },
+          {
+            "name": "temperature",
+            "type": "double",
+            "nullable": true,
+            "default": "null",
+            "comment": "温度参数 用于调整生成回复的随机性和多样性程度：较低的温度值会使输出更收敛于高频词汇，较高的则增加多样性",
+            "extra": ""
+          },
+          {
+            "name": "max_tokens",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "单条回复的最大 Token 数量",
+            "extra": ""
+          },
+          {
+            "name": "input_modalities",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "输入模态数组 枚举 AiModelInputModalityEnum，仅 AiModelTypeEnum#CHAT 使用；为空时视为仅支持 text",
+            "extra": ""
+          },
+          {
+            "name": "reasoning_config",
+            "type": "text",
+            "nullable": true,
+            "default": "null",
+            "comment": "思考配置 仅 AiModelTypeEnum#CHAT 使用；为 null 时不管理思考，保持平台原有行为",
+            "extra": ""
+          },
+          {
+            "name": "creator",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "创建者",
+            "extra": ""
+          },
+          {
+            "name": "create_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "创建时间",
+            "extra": ""
+          },
+          {
+            "name": "updater",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "更新者",
+            "extra": ""
+          },
+          {
+            "name": "update_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "更新时间",
+            "extra": "ON UPDATE CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "deleted",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否删除",
+            "extra": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "PRIMARY",
+            "columns": [
+              "id"
+            ],
+            "unique": true,
+            "kind": "primary"
+          }
+        ]
+      },
+      "routine": null,
+      "old_routine": null
+    },
+    {
+      "action": "alter_columns",
+      "table": "ai_music",
+      "origin": "backfill",
+      "target_file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "status": "",
+      "change_hash": "52ba7408b4df9bf0",
+      "column_changes": [
+        {
+          "action": "add_column",
+          "column": "provider_id",
+          "definition": "`provider_id` bigint NULL DEFAULT NULL COMMENT '模型供应商编号（提交时绑定）'",
+          "origin": "backfill",
+          "review": null
+        }
+      ],
+      "index_changes": [],
+      "data_added": 0,
+      "data_removed": 0,
+      "new_inserts": 0,
+      "note": "",
+      "needs_review": [],
+      "before": null,
+      "after": {
+        "name": "ai_music",
+        "comment": "AI 音乐 DO 一首歌一行：中转一次任务返回 N 首，就是 N 行，共享 #taskId；唯一键 (task_id, clip_id) 防止重复拆分",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "",
+            "comment": "编号",
+            "extra": "AUTO_INCREMENT"
+          },
+          {
+            "name": "user_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "用户编号",
+            "extra": ""
+          },
+          {
+            "name": "generate_mode",
+            "type": "tinyint",
+            "nullable": true,
+            "default": "null",
+            "comment": "生成模式",
+            "extra": ""
+          },
+          {
+            "name": "platform",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "平台",
+            "extra": ""
+          },
+          {
+            "name": "model_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型编号",
+            "extra": ""
+          },
+          {
+            "name": "model",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型标识（mv），冗余 AiModelDO#getModel()",
+            "extra": ""
+          },
+          {
+            "name": "provider_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型供应商编号（提交时绑定）",
+            "extra": ""
+          },
+          {
+            "name": "title",
+            "type": "varchar(256)",
+            "nullable": true,
+            "default": "null",
+            "comment": "音乐名称",
+            "extra": ""
+          },
+          {
+            "name": "prompt",
+            "type": "text",
+            "nullable": true,
+            "default": "null",
+            "comment": "歌曲描述（灵感模式）",
+            "extra": ""
+          },
+          {
+            "name": "lyric",
+            "type": "text",
+            "nullable": true,
+            "default": "null",
+            "comment": "歌词",
+            "extra": ""
+          },
+          {
+            "name": "tags",
+            "type": "varchar(600)",
+            "nullable": true,
+            "default": "null",
+            "comment": "音乐风格，多个使用英文逗号分隔",
+            "extra": ""
+          },
+          {
+            "name": "make_instrumental",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否纯音乐",
+            "extra": ""
+          },
+          {
+            "name": "ref_music_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "来源音乐编号（续写、拼接）",
+            "extra": ""
+          },
+          {
+            "name": "extend_seconds",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "续写起点（秒）",
+            "extra": ""
+          },
+          {
+            "name": "cover_url",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "封面地址",
+            "extra": ""
+          },
+          {
+            "name": "audio_url",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "音频地址",
+            "extra": ""
+          },
+          {
+            "name": "video_url",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "视频地址：只记录中转返回值，不转存，可能为空",
+            "extra": ""
+          },
+          {
+            "name": "duration",
+            "type": "double",
+            "nullable": true,
+            "default": "null",
+            "comment": "时长（秒）",
+            "extra": ""
+          },
+          {
+            "name": "status",
+            "type": "tinyint",
+            "nullable": true,
+            "default": "null",
+            "comment": "状态",
+            "extra": ""
+          },
+          {
+            "name": "progress",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "进度（0-100）",
+            "extra": ""
+          },
+          {
+            "name": "error_message",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "错误信息",
+            "extra": ""
+          },
+          {
+            "name": "public_status",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否公开",
+            "extra": ""
+          },
+          {
+            "name": "play_count",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "播放次数",
+            "extra": ""
+          },
+          {
+            "name": "task_id",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "供应商任务编号",
+            "extra": ""
+          },
+          {
+            "name": "clip_id",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "供应商歌曲编号；占位行拆分前为空",
+            "extra": ""
+          },
+          {
+            "name": "finish_time",
+            "type": "datetime",
+            "nullable": true,
+            "default": "null",
+            "comment": "完成时间",
+            "extra": ""
+          },
+          {
+            "name": "creator",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "创建者",
+            "extra": ""
+          },
+          {
+            "name": "create_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "创建时间",
+            "extra": ""
+          },
+          {
+            "name": "updater",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "更新者",
+            "extra": ""
+          },
+          {
+            "name": "update_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "更新时间",
+            "extra": "ON UPDATE CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "deleted",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否删除",
+            "extra": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "PRIMARY",
+            "columns": [
+              "id"
+            ],
+            "unique": true,
+            "kind": "primary"
+          }
+        ]
+      },
+      "routine": null,
+      "old_routine": null
+    },
+    {
+      "action": "alter_columns",
+      "table": "ai_skill",
+      "origin": "backfill",
+      "target_file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "status": "",
+      "change_hash": "62cd69a02409ef09",
+      "column_changes": [
+        {
+          "action": "add_column",
+          "column": "user_id",
+          "definition": "`user_id` bigint NULL DEFAULT NULL COMMENT '所有者编号 关联 AdminUserDO 的 id 字段'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "public_status",
+          "definition": "`public_status` bit(1) NOT NULL DEFAULT b'0' COMMENT '是否公开到市场 公开后同租户所有用户可浏览并在 Agent 中绑定；仅管理员可上架、下架，公开后本人仍可编辑'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "tenant_id",
+          "definition": "`tenant_id` bigint NOT NULL DEFAULT 0 COMMENT '租户编号'",
+          "origin": "backfill",
+          "review": null
+        }
+      ],
+      "index_changes": [],
+      "data_added": 0,
+      "data_removed": 0,
+      "new_inserts": 0,
+      "note": "",
+      "needs_review": [],
+      "before": null,
+      "after": {
+        "name": "ai_skill",
+        "comment": "AI 技能 DO 由用户在“Skills 配置”中创建、导入并维护；管理员只在控制台公开、下架。Agent 通过 cn.full.cloud.module.ai.dal.dataobject.agent.AiAgentDO#getSkillIds() 绑定， 对话时由模型按需只读读取，不物化到磁盘、不执行脚本",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "",
+            "comment": "编号",
+            "extra": "AUTO_INCREMENT"
+          },
+          {
+            "name": "name",
+            "type": "varchar(255)",
+            "nullable": true,
+            "default": "null",
+            "comment": "技能名称 同一租户同一所有者下规范名（忽略大小写）唯一，创建后不可修改；保留输入的大小写， 仅支持字母、数字、中划线，最多 100 个字符，必须与 SKILL.md 头信息的 name 一致",
+            "extra": ""
+          },
+          {
+            "name": "description",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "技能简介 只保存给人阅读的简介，用于列表与市场展示；修改 SKILL.md 不联动覆盖。 模型看到的说明取自 SKILL.md 头信息的 description",
+            "extra": ""
+          },
+          {
+            "name": "version",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "版本，仅作文本标记",
+            "extra": ""
+          },
+          {
+            "name": "status",
+            "type": "tinyint",
+            "nullable": true,
+            "default": "null",
+            "comment": "状态 枚举 CommonStatusEnum",
+            "extra": ""
+          },
+          {
+            "name": "user_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "所有者编号 关联 AdminUserDO 的 id 字段",
+            "extra": ""
+          },
+          {
+            "name": "public_status",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否公开到市场 公开后同租户所有用户可浏览并在 Agent 中绑定；仅管理员可上架、下架，公开后本人仍可编辑",
+            "extra": ""
+          },
+          {
+            "name": "creator",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "创建者",
+            "extra": ""
+          },
+          {
+            "name": "create_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "创建时间",
+            "extra": ""
+          },
+          {
+            "name": "updater",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "更新者",
+            "extra": ""
+          },
+          {
+            "name": "update_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "更新时间",
+            "extra": "ON UPDATE CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "deleted",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否删除",
+            "extra": ""
+          },
+          {
+            "name": "tenant_id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "0",
+            "comment": "租户编号",
+            "extra": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "PRIMARY",
+            "columns": [
+              "id"
+            ],
+            "unique": true,
+            "kind": "primary"
+          }
+        ]
+      },
+      "routine": null,
+      "old_routine": null
+    },
+    {
+      "action": "alter_columns",
+      "table": "ai_skill_file",
+      "origin": "backfill",
+      "target_file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "status": "",
+      "change_hash": "f5bee2c56313a97e",
+      "column_changes": [
+        {
+          "action": "add_column",
+          "column": "file_size",
+          "definition": "`file_size` int NULL DEFAULT NULL COMMENT '文件大小，单位：字节（UTF-8）；目录为 0'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "tenant_id",
+          "definition": "`tenant_id` bigint NOT NULL DEFAULT 0 COMMENT '租户编号'",
+          "origin": "backfill",
+          "review": null
+        }
+      ],
+      "index_changes": [],
+      "data_added": 0,
+      "data_removed": 0,
+      "new_inserts": 0,
+      "note": "",
+      "needs_review": [],
+      "before": null,
+      "after": {
+        "name": "ai_skill_file",
+        "comment": "AI 技能文件 DO 以 parentId 组织为文件树，只保存文本文件；读取时由目录名、文件名拼出相对路径匹配",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "",
+            "comment": "编号",
+            "extra": "AUTO_INCREMENT"
+          },
+          {
+            "name": "skill_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "技能编号 关联 AiSkillDO#getId()",
+            "extra": ""
+          },
+          {
+            "name": "parent_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "父目录编号 关联 AiSkillFileDO#getId()；根级为 #PARENT_ID_ROOT",
+            "extra": ""
+          },
+          {
+            "name": "name",
+            "type": "varchar(255)",
+            "nullable": true,
+            "default": "null",
+            "comment": "文件或目录名称",
+            "extra": ""
+          },
+          {
+            "name": "type",
+            "type": "tinyint",
+            "nullable": true,
+            "default": "null",
+            "comment": "类型 枚举 AiSkillFileTypeEnum",
+            "extra": ""
+          },
+          {
+            "name": "file_type",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "文件类型，即小写的扩展名；目录为空",
+            "extra": ""
+          },
+          {
+            "name": "content",
+            "type": "text",
+            "nullable": true,
+            "default": "null",
+            "comment": "文件内容；目录为空",
+            "extra": ""
+          },
+          {
+            "name": "file_size",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "文件大小，单位：字节（UTF-8）；目录为 0",
+            "extra": ""
+          },
+          {
+            "name": "locked",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否固定 固定节点（SKILL.md、scripts/、reference/）不可删除、改名、移动",
+            "extra": ""
+          },
+          {
+            "name": "sort",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "排序",
+            "extra": ""
+          },
+          {
+            "name": "creator",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "创建者",
+            "extra": ""
+          },
+          {
+            "name": "create_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "创建时间",
+            "extra": ""
+          },
+          {
+            "name": "updater",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "更新者",
+            "extra": ""
+          },
+          {
+            "name": "update_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "更新时间",
+            "extra": "ON UPDATE CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "deleted",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否删除",
+            "extra": ""
+          },
+          {
+            "name": "tenant_id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "0",
+            "comment": "租户编号",
+            "extra": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "PRIMARY",
+            "columns": [
+              "id"
+            ],
+            "unique": true,
+            "kind": "primary"
+          }
+        ]
+      },
+      "routine": null,
+      "old_routine": null
+    },
+    {
+      "action": "alter_columns",
+      "table": "ai_speech",
+      "origin": "backfill",
+      "target_file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "status": "",
+      "change_hash": "c91a4f032dae58c1",
+      "column_changes": [
+        {
+          "action": "add_column",
+          "column": "provider_id",
+          "definition": "`provider_id` bigint NULL DEFAULT NULL COMMENT '模型供应商编号：提交时绑定，异步任务后续按它查询 关联 AiModelProviderDO#getId()'",
+          "origin": "backfill",
+          "review": null
+        }
+      ],
+      "index_changes": [],
+      "data_added": 0,
+      "data_removed": 0,
+      "new_inserts": 0,
+      "note": "",
+      "needs_review": [],
+      "before": null,
+      "after": {
+        "name": "ai_speech",
+        "comment": "AI 语音",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "",
+            "comment": "编号",
+            "extra": "AUTO_INCREMENT"
+          },
+          {
+            "name": "user_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "用户编号 关联 AdminUserDO 的 id 字段",
+            "extra": ""
+          },
+          {
+            "name": "model_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型编号 关联 AiModelDO#getId()",
+            "extra": ""
+          },
+          {
+            "name": "platform",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "平台：提交时的快照 枚举 cn.full.cloud.module.ai.enums.model.AiPlatformEnum",
+            "extra": ""
+          },
+          {
+            "name": "model",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型标识：提交时的快照",
+            "extra": ""
+          },
+          {
+            "name": "provider_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型供应商编号：提交时绑定，异步任务后续按它查询 关联 AiModelProviderDO#getId()",
+            "extra": ""
+          },
+          {
+            "name": "input_text",
+            "type": "text",
+            "nullable": true,
+            "default": "null",
+            "comment": "朗读文本",
+            "extra": ""
+          },
+          {
+            "name": "voice",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "音色",
+            "extra": ""
+          },
+          {
+            "name": "format",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "音频格式 例如说：mp3、wav、flac、ogg_opus",
+            "extra": ""
+          },
+          {
+            "name": "speed",
+            "type": "double",
+            "nullable": true,
+            "default": "null",
+            "comment": "语速倍数，最多两位小数；为空时为 1",
+            "extra": ""
+          },
+          {
+            "name": "status",
+            "type": "tinyint",
+            "nullable": true,
+            "default": "null",
+            "comment": "状态 枚举 AiSpeechStatusEnum",
+            "extra": ""
+          },
+          {
+            "name": "task_id",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "服务商的任务编号：异步任务（腾讯云）可轮询的编号；同步合成为空",
+            "extra": ""
+          },
+          {
+            "name": "audio_url",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "音频地址",
+            "extra": ""
+          },
+          {
+            "name": "audio_size",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "音频大小，单位：字节",
+            "extra": ""
+          },
+          {
+            "name": "error_message",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "错误信息：已脱敏",
+            "extra": ""
+          },
+          {
+            "name": "finish_time",
+            "type": "datetime",
+            "nullable": true,
+            "default": "null",
+            "comment": "完成时间：已完成、已失败时记录",
+            "extra": ""
+          },
+          {
+            "name": "creator",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "创建者",
+            "extra": ""
+          },
+          {
+            "name": "create_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "创建时间",
+            "extra": ""
+          },
+          {
+            "name": "updater",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "更新者",
+            "extra": ""
+          },
+          {
+            "name": "update_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "更新时间",
+            "extra": "ON UPDATE CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "deleted",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否删除",
+            "extra": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "PRIMARY",
+            "columns": [
+              "id"
+            ],
+            "unique": true,
+            "kind": "primary"
+          }
+        ]
+      },
+      "routine": null,
+      "old_routine": null
+    },
+    {
+      "action": "alter_columns",
+      "table": "ai_video",
+      "origin": "backfill",
+      "target_file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "status": "",
+      "change_hash": "8de3a7f992b432b3",
+      "column_changes": [
+        {
+          "action": "add_column",
+          "column": "provider_id",
+          "definition": "`provider_id` bigint NULL DEFAULT NULL COMMENT '模型供应商编号（提交时绑定）'",
+          "origin": "backfill",
+          "review": null
+        }
+      ],
+      "index_changes": [],
+      "data_added": 0,
+      "data_removed": 0,
+      "new_inserts": 0,
+      "note": "",
+      "needs_review": [],
+      "before": null,
+      "after": {
+        "name": "ai_video",
+        "comment": "AI 视频 DO 一行对应一次生成，视频生成、数字人口播、动作模仿三种类型共用",
+        "columns": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "nullable": false,
+            "default": "",
+            "comment": "编号",
+            "extra": "AUTO_INCREMENT"
+          },
+          {
+            "name": "user_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "用户编号",
+            "extra": ""
+          },
+          {
+            "name": "type",
+            "type": "tinyint",
+            "nullable": true,
+            "default": "null",
+            "comment": "创作类型",
+            "extra": ""
+          },
+          {
+            "name": "mode",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "生成方式：只有视频生成使用",
+            "extra": ""
+          },
+          {
+            "name": "platform",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "平台",
+            "extra": ""
+          },
+          {
+            "name": "model_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型编号",
+            "extra": ""
+          },
+          {
+            "name": "model",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型标识，冗余 AiModelDO#getModel()；即梦为 req_key",
+            "extra": ""
+          },
+          {
+            "name": "provider_id",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "模型供应商编号（提交时绑定）",
+            "extra": ""
+          },
+          {
+            "name": "prompt",
+            "type": "text",
+            "nullable": true,
+            "default": "null",
+            "comment": "提示词：数字人口播、动作模仿可为空",
+            "extra": ""
+          },
+          {
+            "name": "resolution",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "分辨率，例如 720p、1080P（大小写按模型）",
+            "extra": ""
+          },
+          {
+            "name": "ratio",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "null",
+            "comment": "画面比例，例如 16:9、9:16",
+            "extra": ""
+          },
+          {
+            "name": "duration",
+            "type": "bigint",
+            "nullable": true,
+            "default": "null",
+            "comment": "时长（秒）：未指定时，完成后取服务商返回的时长",
+            "extra": ""
+          },
+          {
+            "name": "options",
+            "type": "json",
+            "nullable": true,
+            "default": "null",
+            "comment": "其它生成参数快照：「做同款」带回表单",
+            "extra": ""
+          },
+          {
+            "name": "input_urls",
+            "type": "json",
+            "nullable": true,
+            "default": "null",
+            "comment": "输入文件：键为角色，值为文件服务的地址",
+            "extra": ""
+          },
+          {
+            "name": "status",
+            "type": "tinyint",
+            "nullable": true,
+            "default": "null",
+            "comment": "状态",
+            "extra": ""
+          },
+          {
+            "name": "progress",
+            "type": "int",
+            "nullable": true,
+            "default": "null",
+            "comment": "进度（0-100）：服务商不返回进度，目前只在完成时置为 100",
+            "extra": ""
+          },
+          {
+            "name": "task_id",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "服务商的任务编号",
+            "extra": ""
+          },
+          {
+            "name": "error_message",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "错误信息",
+            "extra": ""
+          },
+          {
+            "name": "finish_time",
+            "type": "datetime",
+            "nullable": true,
+            "default": "null",
+            "comment": "完成时间",
+            "extra": ""
+          },
+          {
+            "name": "video_url",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "视频地址：转存到文件服务后的地址，不保存服务商的临时地址",
+            "extra": ""
+          },
+          {
+            "name": "cover_url",
+            "type": "varchar(1024)",
+            "nullable": true,
+            "default": "null",
+            "comment": "封面地址",
+            "extra": ""
+          },
+          {
+            "name": "public_status",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否公开",
+            "extra": ""
+          },
+          {
+            "name": "creator",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "创建者",
+            "extra": ""
+          },
+          {
+            "name": "create_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "创建时间",
+            "extra": ""
+          },
+          {
+            "name": "updater",
+            "type": "varchar(64)",
+            "nullable": true,
+            "default": "''",
+            "comment": "更新者",
+            "extra": ""
+          },
+          {
+            "name": "update_time",
+            "type": "datetime",
+            "nullable": false,
+            "default": "current_timestamp",
+            "comment": "更新时间",
+            "extra": "ON UPDATE CURRENT_TIMESTAMP"
+          },
+          {
+            "name": "deleted",
+            "type": "bit(1)",
+            "nullable": false,
+            "default": "b'0'",
+            "comment": "是否删除",
+            "extra": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "PRIMARY",
+            "columns": [
+              "id"
+            ],
+            "unique": true,
+            "kind": "primary"
+          }
+        ]
+      },
+      "routine": null,
+      "old_routine": null
+    }
+  ],
+  "applied": [
+    {
+      "table": "ai_image",
+      "status": "altered",
+      "file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "columns": [
+        {
+          "action": "add_column",
+          "column": "provider_id",
+          "definition": "`provider_id` bigint NULL DEFAULT NULL COMMENT '提交时使用的模型供应商编号，后续的按钮动作、同步沿用 关联 AiModelProviderDO#getId()'",
+          "origin": "backfill",
+          "review": null
+        }
+      ]
+    },
+    {
+      "table": "ai_knowledge",
+      "status": "altered",
+      "file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "columns": [
+        {
+          "action": "add_column",
+          "column": "avatar",
+          "definition": "`avatar` varchar(256) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '头像'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "dedup_config",
+          "definition": "`dedup_config` json NULL DEFAULT NULL COMMENT '上传去重配置；为空按默认值处理'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "user_id",
+          "definition": "`user_id` bigint NULL DEFAULT NULL COMMENT '创建用户编号 关联 AdminUserDO 的 id 字段；创建时取登录用户'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "public_status",
+          "definition": "`public_status` bit(1) NOT NULL DEFAULT b'0' COMMENT '是否公开到广场 公开后同租户用户可在 Agent 中绑定；仅管理员可上架、下架'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "retrieval_mode",
+          "definition": "`retrieval_mode` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '检索模式'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "rerank_model_id",
+          "definition": "`rerank_model_id` bigint NULL DEFAULT NULL COMMENT '重排模型编号，为空表示不重排 关联 AiModelDO#getId()'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "rerank_model",
+          "definition": "`rerank_model` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '重排模型标识 冗余 AiModelDO#getModel()'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "search_config",
+          "definition": "`search_config` json NULL DEFAULT NULL COMMENT '检索配置'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "search_index_status",
+          "definition": "`search_index_status` int NULL DEFAULT NULL COMMENT '全文索引状态'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "parse_config",
+          "definition": "`parse_config` json NULL DEFAULT NULL COMMENT '解析配置；为空表示内置解析加默认选项'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "ocr_model_id",
+          "definition": "`ocr_model_id` bigint NULL DEFAULT NULL COMMENT '图片文字识别（OCR）模型编号，是否调用看 ParseConfig#getImageOcrEnabled() 关联 AiModelDO#getId()'",
+          "origin": "backfill",
+          "review": null
+        }
+      ]
+    },
+    {
+      "table": "ai_knowledge_document",
+      "status": "altered",
+      "file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "columns": [
+        {
+          "action": "add_column",
+          "column": "replace_document_id",
+          "definition": "`replace_document_id` bigint NULL DEFAULT NULL COMMENT '覆盖导入：待替换的旧文档编号 关联 AiKnowledgeDocumentDO#getId()；新文档处理成功、且旧文档删除成功后清空，删除失败保留以便再次处理时重试'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "process_status",
+          "definition": "`process_status` int NULL DEFAULT NULL COMMENT '处理状态'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "process_error_message",
+          "definition": "`process_error_message` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '最近一次失败的可展示消息，重试开始或成功时清空'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "process_duration",
+          "definition": "`process_duration` bigint NULL DEFAULT NULL COMMENT '最近一次主流程耗时，单位毫秒'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "process_metadata",
+          "definition": "`process_metadata` json NULL DEFAULT NULL COMMENT '文档处理信息：本次实际使用的解析配置、解析引擎返回的信息、自动分段实际选用的切分器'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "chunk_count",
+          "definition": "`chunk_count` int NULL DEFAULT NULL COMMENT '当前文档未删除的分段总数（含停用分段）'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "chunk_strategy",
+          "definition": "`chunk_strategy` int NULL DEFAULT NULL COMMENT '分段方式'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "chunk_max_tokens",
+          "definition": "`chunk_max_tokens` int NULL DEFAULT NULL COMMENT '分段最大 Token 数'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "chunk_overlap_tokens",
+          "definition": "`chunk_overlap_tokens` int NULL DEFAULT NULL COMMENT '分段重叠 Token 数；为空按切分器默认值，处理后回写实际生效值'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "delimiter",
+          "definition": "`delimiter` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '分隔符：单个字面量，AiKnowledgeChunkStrategyEnum#DELIMITER 时必填'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "chunk_regex",
+          "definition": "`chunk_regex` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '正则：AiKnowledgeChunkStrategyEnum#REGEX 时必填'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "chunk_model_id",
+          "definition": "`chunk_model_id` bigint NULL DEFAULT NULL COMMENT '智能分段使用的对话模型编号：AiKnowledgeChunkStrategyEnum#SMART 时必填'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "file_type",
+          "definition": "`file_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '文件格式，例如 pdf、docx'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "file_size",
+          "definition": "`file_size` bigint NULL DEFAULT NULL COMMENT '原文件字节数'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "source",
+          "definition": "`source` int NULL DEFAULT NULL COMMENT '导入方式'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "content_hash",
+          "definition": "`content_hash` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '解析文本的 SHA-256'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "page_count",
+          "definition": "`page_count` int NULL DEFAULT NULL COMMENT '总页数'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "element_count",
+          "definition": "`element_count` int NULL DEFAULT NULL COMMENT '结构元素数量'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "table_count",
+          "definition": "`table_count` int NULL DEFAULT NULL COMMENT '表格数量'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "image_count",
+          "definition": "`image_count` int NULL DEFAULT NULL COMMENT '入库图片数'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "md_content",
+          "definition": "`md_content` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '结构化解析产出的 Markdown'",
+          "origin": "backfill",
+          "review": null
+        }
+      ]
+    },
+    {
+      "table": "ai_model",
+      "status": "altered",
+      "file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "columns": [
+        {
+          "action": "add_column",
+          "column": "provider_id",
+          "definition": "`provider_id` bigint NULL DEFAULT NULL COMMENT '模型供应商编号 关联 AiModelProviderDO#getId()'",
+          "origin": "backfill",
+          "review": null
+        }
+      ]
+    },
+    {
+      "table": "ai_music",
+      "status": "altered",
+      "file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "columns": [
+        {
+          "action": "add_column",
+          "column": "provider_id",
+          "definition": "`provider_id` bigint NULL DEFAULT NULL COMMENT '模型供应商编号（提交时绑定）'",
+          "origin": "backfill",
+          "review": null
+        }
+      ]
+    },
+    {
+      "table": "ai_skill",
+      "status": "altered",
+      "file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "columns": [
+        {
+          "action": "add_column",
+          "column": "user_id",
+          "definition": "`user_id` bigint NULL DEFAULT NULL COMMENT '所有者编号 关联 AdminUserDO 的 id 字段'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "public_status",
+          "definition": "`public_status` bit(1) NOT NULL DEFAULT b'0' COMMENT '是否公开到市场 公开后同租户所有用户可浏览并在 Agent 中绑定；仅管理员可上架、下架，公开后本人仍可编辑'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "tenant_id",
+          "definition": "`tenant_id` bigint NOT NULL DEFAULT 0 COMMENT '租户编号'",
+          "origin": "backfill",
+          "review": null
+        }
+      ]
+    },
+    {
+      "table": "ai_skill_file",
+      "status": "altered",
+      "file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "columns": [
+        {
+          "action": "add_column",
+          "column": "file_size",
+          "definition": "`file_size` int NULL DEFAULT NULL COMMENT '文件大小，单位：字节（UTF-8）；目录为 0'",
+          "origin": "backfill",
+          "review": null
+        },
+        {
+          "action": "add_column",
+          "column": "tenant_id",
+          "definition": "`tenant_id` bigint NOT NULL DEFAULT 0 COMMENT '租户编号'",
+          "origin": "backfill",
+          "review": null
+        }
+      ]
+    },
+    {
+      "table": "ai_speech",
+      "status": "altered",
+      "file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "columns": [
+        {
+          "action": "add_column",
+          "column": "provider_id",
+          "definition": "`provider_id` bigint NULL DEFAULT NULL COMMENT '模型供应商编号：提交时绑定，异步任务后续按它查询 关联 AiModelProviderDO#getId()'",
+          "origin": "backfill",
+          "review": null
+        }
+      ]
+    },
+    {
+      "table": "ai_video",
+      "status": "altered",
+      "file": "sql/mysql/ai/ai-2026-12-03.sql",
+      "columns": [
+        {
+          "action": "add_column",
+          "column": "provider_id",
+          "definition": "`provider_id` bigint NULL DEFAULT NULL COMMENT '模型供应商编号（提交时绑定）'",
+          "origin": "backfill",
+          "review": null
+        }
+      ]
+    }
+  ],
+  "unmapped": [],
+  "needs_review": [],
+  "validation": {
+    "errors": [],
+    "mysql": {
+      "status": "skipped",
+      "reason": "未启用 --mysql-validate"
+    }
+  },
+  "status": "success",
+  "write": true
+}

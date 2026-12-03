@@ -288,7 +288,7 @@ cp .env.example .env
 
 # 3.1 首次部署调度中心：创建 xxl_job 库、专用账号并导入 SQL
 #     表结构直接用 xxl-job 源码仓库的 doc/db/tables_xxl_job.sql
-#     从 2.4.0 升级：先备份再执行 doc/db/upgrade_2.4.0_to_3.5.0.sql
+#     从 2.4.0 升级：备份后删库重建，重新导入 3.5.0 全量脚本（旧数据不保留）
 #     完整命令见 XXL-JOB.md「部署前准备」
 
 # 4. 构建并启动
@@ -303,7 +303,7 @@ docker compose logs -f gateway system-server infra-server xxl-job-admin
 
 - 编排使用外部网络 `baota_net`（可通过 `SHARED_NETWORK` 改名），需提前 `docker network create baota_net` 或接入已有网络
 - Nacos、MySQL、Redis 不在编排内启动；`.env` 中的地址必须是容器网络内可访问的主机名（默认 `nacos:8848`、`mysql:3306`、`redis:6379`）
-- SQL 需提前在 MySQL 中导入，编排不会自动建库/导入；表结构和迁移脚本都在 xxl-job 源码仓库的 `doc/db/` 下（`tables_xxl_job.sql` 全新部署，`upgrade_2.4.0_to_3.5.0.sql` 迁移旧库），本仓库不再重复存放
+- SQL 需提前在 MySQL 中导入，编排不会自动建库/导入；3.5.0 表结构脚本在 xxl-job 源码仓库的 `doc/db/tables_xxl_job.sql`（全新部署或删库重建），本仓库不再重复存放
 - 业务服务的执行器由 `XXL_JOB_ENABLED` 控制；只部署基础业务时可设为 `false` 并跳过调度中心
 - 2G 内存服务器请使用默认的小内存 JVM 参数；新增服务时按 `script/docker-compose/README.md` 核算 `mem_limit` 与堆/非堆预算
 

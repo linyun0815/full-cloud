@@ -1,10 +1,10 @@
 #!groovy
-// yudao-cloud 的 Jenkins 部署流水线：Maven 打包某一个服务的 Jar，再通过 SSH 部署到一台 Linux 服务器
+// full-cloud 的 Jenkins 部署流水线：Maven 打包某一个服务的 Jar，再通过 SSH 部署到一台 Linux 服务器
 //
 // 使用说明见《Jenkins 部署》文档：https://cloud.iocoder.cn/deployment-jenkins/
 // 1. 每个服务新建一个「Pipeline（流水线）」类型的 Job，Job 名称就是服务名：gateway-server、system-server、infra-server
 //    都选择「Pipeline script from SCM」，Script Path 填写 script/jenkins/Jenkinsfile
-// 2. Jenkins 中配置 Tools（jdk25、maven3），以及两个凭据（yudao-deploy-ssh、yudao-deploy-known-hosts）
+// 2. Jenkins 中配置 Tools（jdk25、maven3），以及两个凭据（full-deploy-ssh、full-deploy-known-hosts）
 // 3. 服务器上提前创建 <DEPLOY_BASE_DIR>/<服务名> 目录，并放入运行时配置 app.env（Nacos、数据库、Redis 的地址与密码）
 
 // 在目标服务器上执行的脚本：Jenkins 通过 ssh 传入，用法为 bash -s -- <check|deploy> <部署根目录> <服务名> <默认端口>
@@ -240,8 +240,8 @@ pipeline {
 
     environment {
         // Jenkins 凭据 ID：SSH 私钥（SSH Username with private key）、known_hosts 文件（Secret file）
-        SSH_CREDENTIAL_ID = 'yudao-deploy-ssh'
-        KNOWN_HOSTS_CREDENTIAL_ID = 'yudao-deploy-known-hosts'
+        SSH_CREDENTIAL_ID = 'full-deploy-ssh'
+        KNOWN_HOSTS_CREDENTIAL_ID = 'full-deploy-known-hosts'
     }
 
     stages {

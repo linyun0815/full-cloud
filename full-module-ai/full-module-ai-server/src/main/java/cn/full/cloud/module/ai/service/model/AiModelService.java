@@ -3,21 +3,26 @@ package cn.full.cloud.module.ai.service.model;
 import cn.full.cloud.module.ai.framework.ai.core.model.midjourney.api.MidjourneyApi;
 import cn.full.cloud.module.ai.framework.ai.core.model.suno.api.SunoApi;
 import cn.full.cloud.module.ai.framework.ai.core.model.tencent.api.TencentTtsApi;
+import cn.full.cloud.module.ai.framework.ai.core.ocr.OcrModel;
 import cn.full.cloud.framework.common.pojo.PageResult;
+import cn.full.cloud.framework.common.util.collection.CollectionUtils;
 import cn.full.cloud.module.ai.controller.admin.model.vo.model.AiModelPageReqVO;
+import cn.full.cloud.module.ai.controller.admin.model.vo.model.AiModelTestRespVO;
 import cn.full.cloud.module.ai.controller.admin.model.vo.model.AiModelSaveReqVO;
-import cn.full.cloud.module.ai.dal.dataobject.model.AiApiKeyDO;
+import cn.full.cloud.module.ai.dal.dataobject.model.AiModelProviderDO;
 import cn.full.cloud.module.ai.dal.dataobject.model.AiModelDO;
 import cn.full.cloud.module.ai.enums.model.AiPlatformEnum;
-import dev.tinyflow.core.Tinyflow;
 import jakarta.validation.Valid;
 import cn.full.cloud.module.ai.framework.ai.core.model.speech.AiSpeechModel;
+import org.springframework.ai.audio.transcription.TranscriptionModel;
 import org.springframework.ai.chat.model.ChatModel;
+import com.alibaba.cloud.ai.model.RerankModel;
 import com.volcengine.ark.runtime.service.ArkService;
 import org.springframework.ai.image.ImageModel;
 import org.springframework.ai.vectorstore.VectorStore;
 
 import org.jspecify.annotations.Nullable;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -95,6 +100,33 @@ public interface AiModelService {
     List<AiModelDO> getModelListByStatusAndType(Integer status, @Nullable Integer type,
                                                 @Nullable String platform);
 
+    /**
+     * 获得模型列表
+     *
+     * @param ids 编号集合
+     * @return 模型列表
+     */
+    List<AiModelDO> getModelList(Collection<Long> ids);
+
+    /**
+     * 获得模型 Map
+     *
+     * @param ids 编号集合
+     * @return 模型 Map
+     */
+    default Map<Long, AiModelDO> getModelMap(Collection<Long> ids) {
+        return CollectionUtils.convertMap(getModelList(ids), AiModelDO::getId);
+    }
+
+    /**
+     * 校验对话模型：模型存在且开启、为对话模型；传入供应商时，模型需归属该供应商
+     *
+     * @param providerId 供应商编号，允许空
+     * @param modelId    模型编号
+     * @return 模型
+     */
+    AiModelDO validateChatModel(@Nullable Long providerId, Long modelId);
+
     // ========== 与 Spring AI 集成 ==========
 
     /**
@@ -113,6 +145,18 @@ public interface AiModelService {
      * @return ChatModel 对象
      */
     ChatModel getChatModel(Long id, @Nullable Map<String, Object> reasoningOptions);
+
+    /**
+     * 获得 ChatModel 对象，并带上思考参数、供应商的请求 Header
+     *
+     * 请求 Header 的 {session} 占位符替换为会话编号；会话编号为空时跳过带占位符的 Header
+     *
+     * @param id 编号
+     * @param reasoningOptions 思考参数，可为 null
+     * @param sessionId 会话编号，可为 null
+     * @return ChatModel 对象
+     */
+    ChatModel getChatModel(Long id, @Nullable Map<String, Object> reasoningOptions, @Nullable Long sessionId);
 
     /**
      * 校验思考配置使用的平台
@@ -141,10 +185,10 @@ public interface AiModelService {
     /**
      * 获得 MidjourneyApi 对象
      *
-     * @param apiKey API 密钥
+     * @param provider 模型供应商
      * @return MidjourneyApi 对象
      */
-    MidjourneyApi getMidjourneyApi(AiApiKeyDO apiKey);
+    MidjourneyApi getMidjourneyApi(AiModelProviderDO provider);
 
     /**
      * 获得 ArkService 对象
@@ -157,27 +201,59 @@ public interface AiModelService {
     /**
      * 获得 SunoApi 对象
      *
-     * @param apiKey API 密钥
+     * @param provider 模型供应商
      * @return SunoApi 对象
      */
-    SunoApi getSunoApi(AiApiKeyDO apiKey);
+    SunoApi getSunoApi(AiModelProviderDO provider);
 
     /**
      * 获得 AiSpeechModel 对象
      *
-     * @param apiKey API 密钥
+     * @param provider 模型供应商
      * @param model 模型标识
      * @return AiSpeechModel 对象
      */
-    AiSpeechModel getTextToSpeechModel(AiApiKeyDO apiKey, String model);
+    AiSpeechModel getTextToSpeechModel(AiModelProviderDO provider, String model);
+
+    /**
+     * 获得语音识别的 TranscriptionModel 对象
+     *
+     * @param provider 模型供应商
+     * @param model 模型标识
+     * @return TranscriptionModel 对象
+     */
+    TranscriptionModel getTranscriptionModel(AiModelProviderDO provider, String model);
 
     /**
      * 获得 TencentTtsApi 对象
      *
-     * @param apiKey API 密钥
+     * @param provider 模型供应商
      * @return TencentTtsApi 对象
      */
-    TencentTtsApi getTencentTtsApi(AiApiKeyDO apiKey);
+    TencentTtsApi getTencentTtsApi(AiModelProviderDO provider);
+
+    /**
+     * 获得 OcrModel 对象
+     *
+     * @param id 编号
+     * @return OcrModel 对象
+     */
+    OcrModel getOcrModel(Long id);
+
+    /**
+     * 获得 RerankModel 对象
+     *
+     * @param id 编号
+     * @return RerankModel 对象
+     */
+    RerankModel getRerankModel(Long id);
+
+    /**
+     * 获得可用的文字识别模型列表
+     *
+     * @return 模型列表
+     */
+    List<AiModelDO> getOcrModelList();
 
     /**
      * 获得 VectorStore 对象
@@ -189,11 +265,13 @@ public interface AiModelService {
     VectorStore getOrCreateVectorStore(Long id, Map<String, Class<?>> metadataFields);
 
     /**
-     * 获取 TinyFlow 所需 LLm Provider
+     * 模型级验证：按模型类型实际调用一次（对话、嵌入、重排），文字识别只校验配置；失败时返回脱敏后的根因，不抛异常
      *
-     * @param tinyflow tinyflow
-     * @param modelId AI 模型 ID
+     * 禁用的模型也可验证，便于启用前自检；所属供应商须存在且启用
+     *
+     * @param id 模型编号
+     * @return 验证结果
      */
-    void getLLmProvider4Tinyflow(Tinyflow tinyflow, Long modelId);
+    AiModelTestRespVO testModel(Long id);
 
 }

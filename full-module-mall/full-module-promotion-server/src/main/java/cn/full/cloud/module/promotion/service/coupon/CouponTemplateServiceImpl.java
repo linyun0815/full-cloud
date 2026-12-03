@@ -111,7 +111,7 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
     }
 
     private void validateTotalCountNotLessThanTakeLimitCount(Integer takeType, Integer totalCount, Integer takeLimitCount) {
-        // 修复 https://gitee.com/yudaocode/yudao-mall-uniapp/issues/IJLP6Q 反馈
+        // 修复 https://gitee.com/yudaocode/full-mall-uniapp/issues/IJLP6Q 反馈
         if (CouponTakeTypeEnum.isUser(takeType)
                 && !isTakeLimitCountUnlimited(takeLimitCount)
                 && !isTotalCountUnlimited(totalCount)

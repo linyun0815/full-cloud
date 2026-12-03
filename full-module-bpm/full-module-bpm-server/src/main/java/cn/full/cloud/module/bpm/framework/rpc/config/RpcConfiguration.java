@@ -33,7 +33,7 @@ import org.springframework.context.annotation.Configuration;
         PermissionApi.class})
 public class RpcConfiguration {
 
-    // ========== 特殊：解决微 yudao-cloud 微服务场景下，跨服务（进程）无法 Listener 的问题 ==========
+    // ========== 特殊：解决微 full-cloud 微服务场景下，跨服务（进程）无法 Listener 的问题 ==========
 
     @Bean
     @ConditionalOnMissingBean(name = "crmReceivableStatusListener")

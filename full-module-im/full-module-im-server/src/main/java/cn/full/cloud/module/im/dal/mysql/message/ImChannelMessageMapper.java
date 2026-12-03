@@ -3,6 +3,7 @@ package cn.full.cloud.module.im.dal.mysql.message;
 import cn.full.cloud.framework.common.pojo.PageResult;
 import cn.full.cloud.framework.mybatis.core.mapper.BaseMapperX;
 import cn.full.cloud.framework.mybatis.core.query.LambdaQueryWrapperX;
+import cn.full.cloud.framework.mybatis.core.type.LongListTypeHandler;
 import cn.full.cloud.framework.mybatis.core.util.MyBatisUtils;
 import cn.full.cloud.module.im.controller.admin.manager.message.vo.channel.ImChannelMessagePageReqVO;
 import cn.full.cloud.module.im.dal.dataobject.message.ImChannelMessageDO;
@@ -33,7 +34,9 @@ public interface ImChannelMessageMapper extends BaseMapperX<ImChannelMessageDO> 
         return selectListLimitN(new LambdaQueryWrapperX<ImChannelMessageDO>()
                 .gt(ImChannelMessageDO::getId, minId)
                 .and(w -> w.isNull(ImChannelMessageDO::getReceiverUserIds)
-                        .or().eq(ImChannelMessageDO::getReceiverUserIds, Collections.emptyList())
+                        // 查询条件显式指定转换器，MyBatis-Plus 不再沿用字段的 typeHandler
+                        .or().apply("receiver_user_ids = {0,typeHandler=" + LongListTypeHandler.class.getName() + "}",
+                                Collections.emptyList())
                         .or().apply(MyBatisUtils.findInSet("receiver_user_ids"), userId))
                 .orderByAsc(ImChannelMessageDO::getId), size);
     }

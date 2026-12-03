@@ -1,8 +1,10 @@
 package cn.full.cloud.module.erp.service.sale;
 
 import cn.full.cloud.framework.common.pojo.PageResult;
+import cn.full.cloud.module.erp.controller.admin.sale.vo.customer.ErpCustomerImportExcelVO;
 import cn.full.cloud.module.erp.controller.admin.sale.vo.customer.ErpCustomerPageReqVO;
 import cn.full.cloud.module.erp.controller.admin.sale.vo.customer.ErpCustomerSaveReqVO;
+import cn.full.cloud.module.erp.controller.admin.common.vo.ErpImportRespVO;
 import cn.full.cloud.module.erp.dal.dataobject.sale.ErpCustomerDO;
 import jakarta.validation.Valid;
 
@@ -90,5 +92,14 @@ public interface ErpCustomerService {
      * @return 客户列表
      */
     List<ErpCustomerDO> getCustomerListByStatus(Integer status);
+
+    /**
+     * 导入客户
+     *
+     * @param list           Excel 数据
+     * @param updateSupport 是否支持更新已存在的客户
+     * @return 导入结果
+     */
+    ErpImportRespVO importCustomerList(List<ErpCustomerImportExcelVO> list, boolean updateSupport);
 
 }

@@ -1,5 +1,7 @@
 package cn.full.cloud.framework.websocket.core.sender.redis;
 
+import cn.full.cloud.framework.common.util.object.BeanUtils;
+import cn.full.cloud.framework.websocket.core.sender.WebSocketPushMessage;
 import cn.full.cloud.framework.mq.redis.core.pubsub.AbstractRedisChannelMessageListener;
 import lombok.RequiredArgsConstructor;
 
@@ -15,9 +17,7 @@ public class RedisWebSocketMessageConsumer extends AbstractRedisChannelMessageLi
 
     @Override
     public void onMessage(RedisWebSocketMessage message) {
-        redisWebSocketMessageSender.send(message.getSessionId(),
-                message.getUserType(), message.getUserId(),
-                message.getMessageType(), message.getMessageContent());
+        redisWebSocketMessageSender.send(BeanUtils.toBean(message, WebSocketPushMessage.class));
     }
 
 }

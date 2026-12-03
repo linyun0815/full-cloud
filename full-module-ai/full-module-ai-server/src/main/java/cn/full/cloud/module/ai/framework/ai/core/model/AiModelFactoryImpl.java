@@ -1,18 +1,23 @@
 package cn.full.cloud.module.ai.framework.ai.core.model;
 
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.Singleton;
 import cn.hutool.core.lang.func.Func0;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.RuntimeUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.crypto.digest.DigestUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.full.cloud.framework.common.util.spring.SpringUtils;
 import cn.full.cloud.module.ai.enums.model.AiPlatformEnum;
 import cn.full.cloud.module.ai.framework.ai.config.AiAutoConfiguration;
 import cn.full.cloud.module.ai.framework.ai.config.YudaoAiProperties;
 import cn.full.cloud.module.ai.framework.ai.core.model.baichuan.BaiChuanChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.doubao.DouBaoChatModel;
+import cn.full.cloud.module.ai.framework.ai.core.model.gemini.GeminiChatModel;
+import cn.full.cloud.module.ai.framework.ai.core.model.grok.GrokChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.hunyuan.HunYuanChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.midjourney.api.MidjourneyApi;
 import cn.full.cloud.module.ai.framework.ai.core.model.mimo.MiMoChatModel;
@@ -25,26 +30,32 @@ import cn.full.cloud.module.ai.framework.ai.core.model.siliconflow.SiliconFlowIm
 import cn.full.cloud.module.ai.framework.ai.core.model.siliconflow.SiliconFlowImageModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.stepfun.StepFunChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.suno.api.SunoApi;
-import cn.full.cloud.module.ai.framework.ai.core.model.tongyi.TongYiChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.xinghuo.XingHuoChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.yiyan.YiYanChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.zhipu.ZhiPuChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.reasoning.AiRequestBodyPatcher;
 import cn.full.cloud.module.ai.util.AiReasoningUtils;
+import cn.full.cloud.module.ai.util.AiCommonUtils;
+import com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeChatAutoConfiguration;
 import com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeEmbeddingAutoConfiguration;
 import com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeImageAutoConfiguration;
+import com.alibaba.cloud.ai.dashscope.api.DashScopeApi;
+import com.alibaba.cloud.ai.dashscope.api.DashScopeImageApi;
+import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatModel;
+import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
 import com.alibaba.cloud.ai.dashscope.embedding.text.DashScopeEmbeddingModel;
+import com.alibaba.cloud.ai.dashscope.embedding.text.DashScopeEmbeddingOptions;
 import com.alibaba.cloud.ai.dashscope.image.DashScopeImageModel;
+import com.alibaba.cloud.ai.model.RerankModel;
 import com.google.common.annotations.VisibleForTesting;
-import com.google.genai.Client;
-import com.google.genai.types.HttpOptions;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import io.micrometer.observation.ObservationRegistry;
 import io.milvus.client.MilvusServiceClient;
 import io.qdrant.client.QdrantClient;
 import io.qdrant.client.QdrantGrpcClient;
 import lombok.SneakyThrows;
-import org.springframework.ai.anthropic.AnthropicChatModel;
-import org.springframework.ai.anthropic.AnthropicChatOptions;
+import org.springframework.ai.audio.transcription.TranscriptionModel;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.deepseek.DeepSeekChatModel;
 import org.springframework.ai.deepseek.DeepSeekChatOptions;
@@ -52,21 +63,31 @@ import org.springframework.ai.deepseek.api.DeepSeekApi;
 import org.springframework.ai.document.MetadataMode;
 import org.springframework.ai.embedding.BatchingStrategy;
 import org.springframework.ai.embedding.EmbeddingModel;
-import org.springframework.ai.embedding.observation.EmbeddingModelObservationConvention;
-import org.springframework.ai.google.genai.GoogleGenAiChatModel;
-import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import com.volcengine.ark.runtime.service.ArkService;
 import cn.full.cloud.module.ai.framework.ai.core.model.baidu.BaiduSpeechModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.doubao.DouBaoSpeechModel;
+import cn.full.cloud.module.ai.framework.ai.core.model.deepseek.DeepSeekSpeechModel;
+import cn.full.cloud.module.ai.framework.ai.core.asr.baidu.BaiduTranscriptionModel;
+import cn.full.cloud.module.ai.framework.ai.core.asr.deepseek.DeepSeekTranscriptionModel;
+import cn.full.cloud.module.ai.framework.ai.core.asr.tencent.TencentTranscriptionModel;
+import cn.full.cloud.module.ai.framework.ai.core.asr.tongyi.TongYiTranscriptionModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.minimax.MiniMaxSpeechModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.speech.AiSpeechModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.tencent.TencentSpeechModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.tencent.api.TencentTtsApi;
 import cn.full.cloud.module.ai.framework.ai.core.model.tongyi.TongYiSpeechModel;
+import cn.full.cloud.module.ai.framework.ai.core.ocr.OcrModel;
+import cn.full.cloud.module.ai.framework.ai.core.ocr.baidu.BaiduOcrModel;
+import cn.full.cloud.module.ai.framework.ai.core.ocr.deepseek.DeepSeekOcrModel;
+import cn.full.cloud.module.ai.framework.ai.core.ocr.siliconflow.SiliconFlowOcrModel;
+import cn.full.cloud.module.ai.framework.ai.core.ocr.tencent.TencentOcrModel;
+import cn.full.cloud.module.ai.framework.ai.core.ocr.tongyi.TongYiOcrModel;
+import cn.full.cloud.module.ai.framework.ai.core.ocr.volcengine.VolcEngineOcrModel;
+import cn.full.cloud.module.ai.framework.ai.core.rerank.CompatibleRerankModel;
+import cn.full.cloud.module.ai.framework.ai.core.rerank.tongyi.TongYiRerankModel;
 import org.springframework.ai.image.ImageModel;
 import org.springframework.ai.model.anthropic.autoconfigure.AnthropicChatAutoConfiguration;
 import org.springframework.ai.model.deepseek.autoconfigure.DeepSeekChatAutoConfiguration;
-import org.springframework.ai.model.google.genai.autoconfigure.chat.GoogleGenAiChatAutoConfiguration;
 import org.springframework.ai.model.ollama.autoconfigure.OllamaChatAutoConfiguration;
 import org.springframework.ai.model.openai.autoconfigure.OpenAiChatAutoConfiguration;
 import org.springframework.ai.model.openai.autoconfigure.OpenAiEmbeddingAutoConfiguration;
@@ -77,8 +98,14 @@ import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.OllamaEmbeddingModel;
 import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.ai.ollama.api.OllamaEmbeddingOptions;
-import org.springframework.ai.openai.*;
-import org.springframework.ai.retry.RetryUtils;
+import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.openai.OpenAiEmbeddingModel;
+import org.springframework.ai.openai.OpenAiEmbeddingOptions;
+import org.springframework.ai.openai.OpenAiImageModel;
+import org.springframework.ai.openai.OpenAiImageOptions;
+import org.springframework.ai.anthropic.AnthropicChatModel;
+import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.stabilityai.StabilityAiImageModel;
 import org.springframework.ai.stabilityai.api.StabilityAiApi;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
@@ -99,8 +126,9 @@ import org.springframework.ai.vectorstore.redis.autoconfigure.RedisVectorStorePr
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.data.redis.autoconfigure.DataRedisProperties;
-import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.reactive.function.client.WebClient;
 import redis.clients.jedis.DefaultJedisClientConfig;
 import redis.clients.jedis.HostAndPort;
 import redis.clients.jedis.JedisClientConfig;
@@ -109,80 +137,189 @@ import redis.clients.jedis.RedisClient;
 import java.io.File;
 import java.time.Duration;
 import java.util.Collections;
+import java.util.EnumSet;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.Timer;
 import java.util.TimerTask;
 
 import static cn.full.cloud.framework.common.exception.util.ServiceExceptionUtil.exception;
 import static cn.full.cloud.framework.common.util.collection.CollectionUtils.convertList;
-import static cn.full.cloud.module.ai.enums.ErrorCodeConstants.API_CONFIG_PLACEHOLDER_NOT_RESOLVED;
+import static cn.full.cloud.module.ai.enums.ErrorCodeConstants.MODEL_PROVIDER_HEADERS_NOT_SUPPORTED;
+import static cn.full.cloud.module.ai.enums.ErrorCodeConstants.OCR_MODEL_PLATFORM_NOT_SUPPORTED;
 
 /**
  * AI Model 模型工厂的实现类
  *
  * @author 芋道源码
  */
+@SuppressWarnings("removal")
 public class AiModelFactoryImpl implements AiModelFactory {
+
+    /**
+     * OpenAI 官方地址，不含 /v1
+     */
+    private static final String OPENAI_DEFAULT_BASE_URL = "https://api.openai.com";
+
+    /**
+     * 支持供应商自定义请求 Header 的对话平台
+     */
+    private static final Set<AiPlatformEnum> HEADERS_CHAT_PLATFORMS = EnumSet.of(AiPlatformEnum.OPENAI,
+            AiPlatformEnum.AZURE, AiPlatformEnum.DEEPSEEK, AiPlatformEnum.ANTHROPIC, AiPlatformEnum.OLLAMA);
+    /**
+     * 支持供应商自定义请求 Header 的向量平台
+     */
+    private static final Set<AiPlatformEnum> HEADERS_EMBEDDING_PLATFORMS = EnumSet.of(AiPlatformEnum.OPENAI,
+            AiPlatformEnum.AZURE, AiPlatformEnum.OLLAMA);
+
+    /**
+     * 按会话隔离的 ChatModel 缓存：请求 Header 使用 {session} 占位符时，每个会话一个客户端实例
+     *
+     * 有上限、按访问过期，避免会话越来越多时客户端实例无限增长
+     */
+    private final Cache<String, ChatModel> sessionChatModelCache = CacheBuilder.newBuilder()
+            .maximumSize(500).expireAfterAccess(Duration.ofMinutes(30)).build();
 
     @Override
     public ChatModel getOrCreateChatModel(AiPlatformEnum platform, String rawApiKey, String rawUrl,
+                                          Map<String, String> rawHeaders, Long sessionId,
                                           Map<String, Object> reasoningOptions) {
+        // 1.1 解析密钥、地址、请求 Header 中的环境变量占位符；Header 的 {session} 替换为会话编号，没有会话时跳过该 Header
         final String apiKey = resolveSpringPlaceholders(rawApiKey);
         final String url = resolveSpringPlaceholders(rawUrl);
-        // 情况一：未配置思考、或不走 HTTP 路由（思考参数在 ChatOptions 中），按平台、API KEY、URL 缓存
-        if (reasoningOptions == null || !AiReasoningUtils.isReasoningHttpRoute(platform)) {
-            String cacheKey = buildClientCacheKey(ChatModel.class, platform, apiKey, url);
-            return Singleton.get(cacheKey, (Func0<ChatModel>) () -> buildChatModel(platform, apiKey, url));
+        final Map<String, String> headers = AiCommonUtils.buildRequestHeaders(
+                AiCommonUtils.resolveSpringPlaceholders(rawHeaders), sessionId);
+        final boolean hasHeaders = CollUtil.isNotEmpty(headers);
+        // 1.2 有实际发出的 Header 时，校验平台支持自定义 Header，不支持则直接拒绝，不静默丢弃
+        if (hasHeaders && !HEADERS_CHAT_PLATFORMS.contains(platform)) {
+            throw exception(MODEL_PROVIDER_HEADERS_NOT_SUPPORTED, platform.getName());
         }
-        // 情况二：HTTP 路由，思考参数绑定在客户端实例的 HTTP 层
+        // 1.3 思考参数：仅 HTTP 路由绑定在客户端实例的 HTTP 层；其它路由的思考参数在 ChatOptions 中，不影响客户端实例
         // 规范化后的思考参数：键顺序不同的同一参数共用一个客户端；HTTP 层补丁只读，共享不会串值
-        final String patchJson = AiReasoningUtils.toCanonicalReasoningJson(reasoningOptions);
-        String cacheKey = buildClientCacheKey(ChatModel.class, platform, apiKey, url,
-                AiReasoningUtils.hashReasoningOptions(reasoningOptions));
-        return Singleton.get(cacheKey, (Func0<ChatModel>) () -> {
-            AiRequestBodyPatcher patcher = new AiRequestBodyPatcher(patchJson);
-            // noinspection EnhancedSwitchMigration
-            switch (platform) {
-                case BAIDU:
-                    return new AiAutoConfiguration().buildYiYanChatClient(
-                            new YudaoAiProperties.Chat().setApiKey(apiKey), patcher);
-                case DEEPSEEK:
-                    return buildDeepSeekChatModel(apiKey, patcher);
-                case BYTEDANCE:
-                    return new AiAutoConfiguration().buildDouBaoChatClient(
-                            new YudaoAiProperties.Chat().setApiKey(apiKey), patcher);
-                case TENCENT:
-                    return new AiAutoConfiguration().buildHunYuanChatClient(
-                            new YudaoAiProperties.Chat().setBaseUrl(url).setApiKey(apiKey), patcher);
-                case SILICONFLOW:
-                    return new AiAutoConfiguration().buildSiliconFlowChatClient(
-                            new YudaoAiProperties.Chat().setApiKey(apiKey), patcher);
-                case ZHIPU:
-                    return new AiAutoConfiguration().buildZhiPuChatClient(
-                            new YudaoAiProperties.Chat().setBaseUrl(url).setApiKey(apiKey), patcher);
-                case MINIMAX:
-                    return new AiAutoConfiguration().buildMiniMaxChatClient(
-                            new YudaoAiProperties.Chat().setBaseUrl(url).setApiKey(apiKey), patcher);
-                case MOONSHOT:
-                    return new AiAutoConfiguration().buildMoonshotChatClient(
-                            new YudaoAiProperties.Chat().setBaseUrl(url).setApiKey(apiKey), patcher);
-                case STEPFUN:
-                    return new AiAutoConfiguration().buildStepFunChatClient(
-                            new YudaoAiProperties.Chat().setBaseUrl(url).setApiKey(apiKey), patcher);
-                case XIAOMI:
-                    return new AiAutoConfiguration().buildMiMoChatClient(
-                            new YudaoAiProperties.Chat().setBaseUrl(url).setApiKey(apiKey), patcher);
-                case IFLYTEK:
-                    return new AiAutoConfiguration().buildXingHuoChatClient(
-                            new YudaoAiProperties.Chat().setApiKey(apiKey).setModel(XingHuoChatModel.MODEL_DEFAULT),
-                            patcher);
-                case BAICHUAN:
-                    return new AiAutoConfiguration().buildBaiChuanChatClient(
-                            new YudaoAiProperties.Chat().setApiKey(apiKey), patcher);
-                default:
-                    throw new IllegalArgumentException(StrUtil.format("平台({})不走 HTTP 思考参数", platform));
+        final boolean httpReasoning = reasoningOptions != null && AiReasoningUtils.isReasoningHttpRoute(platform);
+        final String patchJson = httpReasoning ? AiReasoningUtils.toCanonicalReasoningJson(reasoningOptions) : null;
+
+        // 2. 缓存键：平台、API KEY、URL；有 Header 时追加 Header 指纹，HTTP 路由的思考参数再追加参数哈希
+        String cacheKey;
+        if (hasHeaders) {
+            cacheKey = buildClientCacheKey(ChatModel.class, platform, apiKey, url, buildHeadersFingerprint(headers),
+                    httpReasoning ? AiReasoningUtils.hashReasoningOptions(reasoningOptions) : "");
+        } else if (httpReasoning) {
+            cacheKey = buildClientCacheKey(ChatModel.class, platform, apiKey, url,
+                    AiReasoningUtils.hashReasoningOptions(reasoningOptions));
+        } else {
+            cacheKey = buildClientCacheKey(ChatModel.class, platform, apiKey, url);
+        }
+        Func0<ChatModel> creator = () -> {
+            AiRequestBodyPatcher patcher = httpReasoning ? new AiRequestBodyPatcher(patchJson) : null;
+            if (hasHeaders) {
+                return buildHeadersChatModel(platform, apiKey, url, headers, patcher);
             }
-        });
+            return patcher != null ? buildReasoningChatModel(platform, apiKey, url, patcher)
+                    : buildChatModel(platform, apiKey, url);
+        };
+
+        // 3. Header 使用 {session} 占位符时，放入按会话隔离的缓存（有上限、按访问过期）；否则跨会话共用
+        if (hasHeaders && sessionId != null && AiCommonUtils.usesSessionHeader(rawHeaders)) {
+            return sessionChatModelCache.asMap().computeIfAbsent(cacheKey, key -> creator.callWithRuntimeException());
+        }
+        return Singleton.get(cacheKey, creator);
+    }
+
+    /**
+     * 按平台创建带请求 Header 的 ChatModel 对象
+     *
+     * @param platform 平台，须在 {@link #HEADERS_CHAT_PLATFORMS} 中
+     * @param apiKey API KEY，已解析占位符
+     * @param url API URL，已解析占位符
+     * @param headers 实际发出的请求 Header，非空
+     * @param patcher HTTP 路由的思考参数补丁，可为 null
+     * @return ChatModel 对象
+     */
+    private ChatModel buildHeadersChatModel(AiPlatformEnum platform, String apiKey, String url,
+                                            Map<String, String> headers, AiRequestBodyPatcher patcher) {
+        // noinspection EnhancedSwitchMigration
+        switch (platform) {
+            case OPENAI:
+                return buildOpenAiChatModel(apiKey, url, headers);
+            case AZURE:
+                return buildAzureOpenAiChatModel(apiKey, url, headers);
+            case DEEPSEEK:
+                return buildDeepSeekChatModel(apiKey, headers, patcher);
+            case ANTHROPIC:
+                return buildAnthropicChatModel(apiKey, url, headers);
+            case OLLAMA:
+                return buildOllamaChatModel(url, headers);
+            default:
+                throw exception(MODEL_PROVIDER_HEADERS_NOT_SUPPORTED, platform.getName());
+        }
+    }
+
+    /**
+     * 按平台创建 ChatModel 对象，HTTP 路由的思考参数绑定在客户端实例的 HTTP 层
+     *
+     * @param platform 平台，须为 HTTP 路由
+     * @param apiKey API KEY，已解析占位符
+     * @param url API URL，已解析占位符
+     * @param patcher 思考参数补丁
+     * @return ChatModel 对象
+     */
+    private ChatModel buildReasoningChatModel(AiPlatformEnum platform, String apiKey, String url,
+                                              AiRequestBodyPatcher patcher) {
+        // noinspection EnhancedSwitchMigration
+        switch (platform) {
+            case BAIDU:
+                return new AiAutoConfiguration().buildYiYanChatClient(
+                        new YudaoAiProperties.Chat().setApiKey(apiKey), patcher);
+            case DEEPSEEK:
+                return buildDeepSeekChatModel(apiKey, patcher);
+            case BYTEDANCE:
+                return new AiAutoConfiguration().buildDouBaoChatClient(
+                        new YudaoAiProperties.Chat().setApiKey(apiKey), patcher);
+            case TENCENT:
+                return new AiAutoConfiguration().buildHunYuanChatClient(
+                        new YudaoAiProperties.Chat().setBaseUrl(url).setApiKey(apiKey), patcher);
+            case SILICONFLOW:
+                return new AiAutoConfiguration().buildSiliconFlowChatClient(
+                        new YudaoAiProperties.Chat().setApiKey(apiKey), patcher);
+            case ZHIPU:
+                return new AiAutoConfiguration().buildZhiPuChatClient(
+                        new YudaoAiProperties.Chat().setBaseUrl(url).setApiKey(apiKey), patcher);
+            case MINIMAX:
+                return new AiAutoConfiguration().buildMiniMaxChatClient(
+                        new YudaoAiProperties.Chat().setBaseUrl(url).setApiKey(apiKey), patcher);
+            case MOONSHOT:
+                return new AiAutoConfiguration().buildMoonshotChatClient(
+                        new YudaoAiProperties.Chat().setBaseUrl(url).setApiKey(apiKey), patcher);
+            case STEPFUN:
+                return new AiAutoConfiguration().buildStepFunChatClient(
+                        new YudaoAiProperties.Chat().setBaseUrl(url).setApiKey(apiKey), patcher);
+            case XIAOMI:
+                return new AiAutoConfiguration().buildMiMoChatClient(
+                        new YudaoAiProperties.Chat().setBaseUrl(url).setApiKey(apiKey), patcher);
+            case IFLYTEK:
+                return new AiAutoConfiguration().buildXingHuoChatClient(
+                        new YudaoAiProperties.Chat().setApiKey(apiKey).setModel(XingHuoChatModel.MODEL_DEFAULT),
+                        patcher);
+            case BAICHUAN:
+                return new AiAutoConfiguration().buildBaiChuanChatClient(
+                        new YudaoAiProperties.Chat().setApiKey(apiKey), patcher);
+            default:
+                throw new IllegalArgumentException(StrUtil.format("平台({})不走 HTTP 思考参数", platform));
+        }
+    }
+
+    /**
+     * 请求 Header 的缓存指纹：按名称（忽略大小写）排序后取 SHA-256，缓存键里不出现 Header 原文
+     */
+    private static String buildHeadersFingerprint(Map<String, String> headers) {
+        StringBuilder canonical = new StringBuilder();
+        headers.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey(String.CASE_INSENSITIVE_ORDER))
+                .forEach(entry -> canonical.append(entry.getKey().toLowerCase(Locale.ROOT)).append(':')
+                        .append(entry.getValue()).append('\n'));
+        return "headers-" + DigestUtil.sha256Hex(canonical.toString());
     }
 
     /**
@@ -239,7 +376,7 @@ public class AiModelFactoryImpl implements AiModelFactory {
         // noinspection EnhancedSwitchMigration
         switch (platform) {
             case ALIBABA:
-                return SpringUtil.getBean(TongYiChatModel.class);
+                return SpringUtil.getBean(DashScopeChatModel.class);
             case BAIDU:
                 return SpringUtil.getBean(YiYanChatModel.class);
             case DEEPSEEK:
@@ -264,14 +401,20 @@ public class AiModelFactoryImpl implements AiModelFactory {
                 return SpringUtil.getBean(XingHuoChatModel.class);
             case BAICHUAN:
                 return SpringUtil.getBean(BaiChuanChatModel.class);
-            case OPENAI: // 包装默认的 OpenAiChatModel Bean，流式思考转为增量
+            case OPENAI:
                 return new OpenAiDelegateChatModel(SpringUtil.getBean(OpenAiChatModel.class));
+            case AZURE:
+                // 微软 Azure OpenAI 没有独立的 Spring AI 模型，按 spring.ai.azure.openai 配置创建
+                return buildAzureOpenAiChatModel(SpringUtil.getProperty("spring.ai.azure.openai.api-key"),
+                        SpringUtil.getProperty("spring.ai.azure.openai.endpoint"));
             case ANTHROPIC:
                 return SpringUtil.getBean(AnthropicChatModel.class);
             case GEMINI:
-                return SpringUtil.getBean(GoogleGenAiChatModel.class);
+                return SpringUtil.getBean(GeminiChatModel.class);
             case OLLAMA:
                 return SpringUtil.getBean(OllamaChatModel.class);
+            case GROK:
+                return SpringUtil.getBean(GrokChatModel.class);
             default:
                 throw new IllegalArgumentException(StrUtil.format("未知平台({})", platform));
         }
@@ -367,8 +510,33 @@ public class AiModelFactoryImpl implements AiModelFactory {
                     return new BaiduSpeechModel(url, apiKey, model);
                 case TENCENT: // 腾讯云长文本语音合成（原生为异步任务），密钥为 SecretId|SecretKey
                     return new TencentSpeechModel(new TencentTtsApi(apiKey, url));
+                case DEEPSEEK: // DeepSeek 整段合成，模型只用于本地标识
+                    return new DeepSeekSpeechModel(url, apiKey, model);
                 default:
                     throw new IllegalArgumentException(StrUtil.format("平台({})不支持语音合成", platform));
+            }
+        });
+    }
+
+    @Override
+    @SuppressWarnings("EnhancedSwitchMigration")
+    public TranscriptionModel getOrCreateTranscriptionModel(AiPlatformEnum platform, String rawApiKey, String rawUrl,
+                                                            String model) {
+        final String apiKey = resolveSpringPlaceholders(rawApiKey);
+        final String url = resolveSpringPlaceholders(rawUrl);
+        String cacheKey = buildClientCacheKey(TranscriptionModel.class, platform, apiKey, url, model);
+        return Singleton.get(cacheKey, (Func0<TranscriptionModel>) () -> {
+            switch (platform) {
+                case DEEPSEEK: // DeepSeek 没有模型参数
+                    return new DeepSeekTranscriptionModel(url, apiKey);
+                case ALIBABA: // 阿里云百炼的录音文件识别，模型如 qwen3-asr-flash
+                    return new TongYiTranscriptionModel(url, apiKey, model);
+                case TENCENT: // 腾讯云一句话识别，模型为引擎类型（如 16k_zh），密钥为 SecretId|SecretKey
+                    return new TencentTranscriptionModel(url, apiKey, model);
+                case BAIDU: // 百度短语音识别标准版，模型为 dev_pid（如 1537），使用百度智能云的 API Key
+                    return new BaiduTranscriptionModel(url, apiKey, model);
+                default:
+                    throw new IllegalArgumentException(StrUtil.format("平台({})不支持语音识别", platform));
             }
         });
     }
@@ -383,20 +551,78 @@ public class AiModelFactoryImpl implements AiModelFactory {
 
     @Override
     @SuppressWarnings("EnhancedSwitchMigration")
-    public EmbeddingModel getOrCreateEmbeddingModel(AiPlatformEnum platform, String rawApiKey, String rawUrl, String model) {
+    public OcrModel getOrCreateOcrModel(AiPlatformEnum platform, String rawApiKey, String rawUrl, String model) {
         final String apiKey = resolveSpringPlaceholders(rawApiKey);
         final String url = resolveSpringPlaceholders(rawUrl);
-        String cacheKey = buildClientCacheKey(EmbeddingModel.class, platform, apiKey, url, model);
+        String cacheKey = buildClientCacheKey(OcrModel.class, platform, apiKey, url, model);
+        return Singleton.get(cacheKey, (Func0<OcrModel>) () -> {
+            switch (platform) {
+                case ALIBABA:
+                    return new TongYiOcrModel(apiKey, url, model);
+                case SILICONFLOW:
+                    return new SiliconFlowOcrModel(apiKey, url, model);
+                case TENCENT:
+                    return new TencentOcrModel(apiKey, url, model);
+                case BAIDU:
+                    return new BaiduOcrModel(apiKey, url, model);
+                case BYTEDANCE:
+                    return new VolcEngineOcrModel(apiKey, url, model);
+                case DEEPSEEK:
+                    return new DeepSeekOcrModel(apiKey, url, model);
+                default:
+                    throw exception(OCR_MODEL_PLATFORM_NOT_SUPPORTED, platform.getPlatform());
+            }
+        });
+    }
+
+    @Override
+    public RerankModel getOrCreateRerankModel(AiPlatformEnum platform, String rawApiKey, String rawUrl,
+                                              Map<String, String> rawHeaders, String model) {
+        // 1. 解析密钥、地址、请求 Header 中的环境变量占位符
+        final String apiKey = resolveSpringPlaceholders(rawApiKey);
+        final String url = resolveSpringPlaceholders(rawUrl);
+        final Map<String, String> headers = AiCommonUtils.resolveSpringPlaceholders(rawHeaders);
+
+        // 2. 按平台、密钥、地址、模型（以及 Header 指纹）缓存，配置变化后创建新实例
+        String cacheKey = CollUtil.isEmpty(headers) ? buildClientCacheKey(RerankModel.class, platform, apiKey, url, model)
+                : buildClientCacheKey(RerankModel.class, platform, apiKey, url, model, buildHeadersFingerprint(headers));
+        return Singleton.get(cacheKey, (Func0<RerankModel>) () -> {
+            // 阿里云：原生协议，或显式配置的 OpenAI 兼容地址；其它平台：通用的 /rerank 协议
+            if (platform == AiPlatformEnum.ALIBABA) {
+                return new TongYiRerankModel(apiKey, url, headers, model);
+            }
+            return new CompatibleRerankModel(apiKey, url, headers, model);
+        });
+    }
+
+    @Override
+    @SuppressWarnings("EnhancedSwitchMigration")
+    public EmbeddingModel getOrCreateEmbeddingModel(AiPlatformEnum platform, String rawApiKey, String rawUrl,
+                                                    Map<String, String> rawHeaders, String model) {
+        // 1.1 解析密钥、地址中的环境变量占位符
+        final String apiKey = resolveSpringPlaceholders(rawApiKey);
+        final String url = resolveSpringPlaceholders(rawUrl);
+        // 1.2 解析请求 Header：向量化不属于会话，带 {session} 占位符的 Header 不发出
+        final Map<String, String> headers = AiCommonUtils.buildRequestHeaders(
+                AiCommonUtils.resolveSpringPlaceholders(rawHeaders), null);
+        // 1.3 有 Header 时，校验平台支持自定义 Header，不支持则直接拒绝，不静默丢弃
+        if (CollUtil.isNotEmpty(headers) && !HEADERS_EMBEDDING_PLATFORMS.contains(platform)) {
+            throw exception(MODEL_PROVIDER_HEADERS_NOT_SUPPORTED, platform.getName());
+        }
+
+        // 2. 按平台、密钥、地址、模型（以及 Header 指纹）缓存，配置变化后创建新实例
+        String cacheKey = CollUtil.isEmpty(headers) ? buildClientCacheKey(EmbeddingModel.class, platform, apiKey, url, model)
+                : buildClientCacheKey(EmbeddingModel.class, platform, apiKey, url, model, buildHeadersFingerprint(headers));
         return Singleton.get(cacheKey, (Func0<EmbeddingModel>) () -> {
             switch (platform) {
                 case ALIBABA:
                     return buildTongYiEmbeddingModel(apiKey, model);
                 case OPENAI:
-                    return buildOpenAiEmbeddingModel(apiKey, url, model);
+                    return buildOpenAiEmbeddingModel(apiKey, url, model, headers);
                 case AZURE:
-                    return buildAzureOpenAiEmbeddingModel(apiKey, url, model);
+                    return buildAzureOpenAiEmbeddingModel(apiKey, url, model, headers);
                 case OLLAMA:
-                    return buildOllamaEmbeddingModel(url, model);
+                    return buildOllamaEmbeddingModel(url, model, headers);
                 default:
                     throw new IllegalArgumentException(StrUtil.format("未知平台({})", platform));
             }
@@ -435,36 +661,40 @@ public class AiModelFactoryImpl implements AiModelFactory {
     /**
      * 解析 DB 等动态配置里的 Spring 占位符，例如 ${OPENAI_API_KEY}
      *
-     * yml 配置的占位符由 Spring 自动解析；DB 里保存的 ${xxx} 需要在这里手动解析
+     * yml 配置的占位符由 Spring 自动解析；DB 里保存的 ${xxx} 需要在这里手动解析，
+     * 统一走 {@link AiCommonUtils#resolveSpringPlaceholders(String)}：只读取操作系统环境变量，不读取配置文件中的其它配置
      *
      * @param value 待解析的配置值
      * @return 解析后的配置值
      */
     private static String resolveSpringPlaceholders(String value) {
-        if (StrUtil.isBlank(value) || !StrUtil.contains(value, "${")) {
-            return value;
-        }
-        try {
-            return SpringUtil.getBean(Environment.class).resolveRequiredPlaceholders(value);
-        } catch (IllegalArgumentException ex) {
-            throw exception(API_CONFIG_PLACEHOLDER_NOT_RESOLVED, value);
-        }
+        return AiCommonUtils.resolveSpringPlaceholders(value);
     }
 
     // ========== 各种创建 spring-ai 客户端的方法 ==========
 
     /**
-     * 通义千问对话走百炼的 OpenAI 兼容接口，参见 {@link TongYiChatModel}
+     * 可参考 {@link DashScopeChatAutoConfiguration} 的 dashscopeChatModel 方法
      */
-    private static TongYiChatModel buildTongYiChatModel(String key) {
-        return AiAutoConfiguration.buildTongYiChatModel(key);
+    private static DashScopeChatModel buildTongYiChatModel(String key) {
+        DashScopeApi dashScopeApi = DashScopeApi.builder().apiKey(key).build();
+        DashScopeChatOptions options = DashScopeChatOptions.builder().withModel(DashScopeApi.DEFAULT_CHAT_MODEL)
+                .withTemperature(0.7).build();
+        return DashScopeChatModel.builder()
+                .dashScopeApi(dashScopeApi)
+                .defaultOptions(options)
+                .toolCallingManager(getToolCallingManager())
+                .build();
     }
 
     /**
      * 可参考 {@link DashScopeImageAutoConfiguration} 的 dashScopeImageModel 方法
      */
     private static DashScopeImageModel buildTongYiImagesModel(String key) {
-        return AiAutoConfiguration.buildTongYiImagesModel(key);
+        DashScopeImageApi dashScopeImageApi = DashScopeImageApi.builder().apiKey(key).build();
+        return DashScopeImageModel.builder()
+                .dashScopeApi(dashScopeImageApi)
+                .build();
     }
 
     private ChatModel buildYiYanChatModel(String apiKey) {
@@ -481,12 +711,18 @@ public class AiModelFactoryImpl implements AiModelFactory {
     }
 
     private static DeepSeekChatModel buildDeepSeekChatModel(String apiKey, AiRequestBodyPatcher patcher) {
-        DeepSeekApi deepSeekApi = AiRequestBodyPatcher.configure(buildDeepSeekApiBuilder(apiKey), patcher).build();
+        return buildDeepSeekChatModel(apiKey, Collections.emptyMap(), patcher);
+    }
+
+    private static DeepSeekChatModel buildDeepSeekChatModel(String apiKey, Map<String, String> customHeaders,
+                                                            AiRequestBodyPatcher patcher) {
+        DeepSeekApi deepSeekApi = AiRequestBodyPatcher.configure(buildDeepSeekApiBuilder(apiKey, customHeaders), patcher).build();
         DeepSeekChatOptions options = DeepSeekChatOptions.builder().model(DeepSeekApi.DEFAULT_CHAT_MODEL)
                 .temperature(0.7).build();
         return DeepSeekChatModel.builder()
                 .deepSeekApi(deepSeekApi)
                 .options(options)
+                .toolCallingManager(getToolCallingManager())
                 .build();
     }
 
@@ -498,7 +734,16 @@ public class AiModelFactoryImpl implements AiModelFactory {
      */
     @VisibleForTesting
     static DeepSeekApi.Builder buildDeepSeekApiBuilder(String apiKey) {
-        HttpHeaders headers = new HttpHeaders(); // Spring AI 2.x 的 DeepSeekApi.Builder#headers 只接收 HttpHeaders
+        return buildDeepSeekApiBuilder(apiKey, Collections.emptyMap());
+    }
+
+    /**
+     * 创建 DeepSeekApi 的构建器，并带上供应商的请求 Header；Accept-Encoding 固定为 identity，原因同上
+     */
+    @VisibleForTesting
+    static DeepSeekApi.Builder buildDeepSeekApiBuilder(String apiKey, Map<String, String> customHeaders) {
+        HttpHeaders headers = new HttpHeaders();
+        customHeaders.forEach(headers::set);
         headers.set(HttpHeaders.ACCEPT_ENCODING, "identity");
         return DeepSeekApi.builder().apiKey(apiKey).headers(headers);
     }
@@ -597,74 +842,101 @@ public class AiModelFactoryImpl implements AiModelFactory {
      * 可参考 {@link OpenAiChatAutoConfiguration} 的 openAiChatModel 方法
      */
     private static OpenAiDelegateChatModel buildOpenAiChatModel(String openAiToken, String url) {
-        return new OpenAiDelegateChatModel(OpenAiChatModel.builder()
-                .options(buildOpenAiChatOptions(openAiToken, url).build())
-                .build());
-    }
-
-    private static OpenAiDelegateChatModel buildAzureOpenAiChatModel(String openAiToken, String url) {
-        return new OpenAiDelegateChatModel(OpenAiChatModel.builder()
-                .options(buildOpenAiChatOptions(openAiToken, url)
-                        .azure(true)
-                        .build())
-                .build());
-    }
-
-    private static OpenAiChatOptions.Builder buildOpenAiChatOptions(String apiKey, String url) {
-        OpenAiChatOptions.Builder optionsBuilder = OpenAiChatOptions.builder().apiKey(apiKey);
-        if (StrUtil.isNotEmpty(url)) {
-            optionsBuilder.baseUrl(url);
-        }
-        return optionsBuilder;
+        return buildOpenAiChatModel(openAiToken, url, Collections.emptyMap());
     }
 
     /**
-     * 可参考 {@link AnthropicChatAutoConfiguration} 的 anthropicApi 方法
+     * 创建 OpenAI 对话模型，带上供应商的请求 Header
+     *
+     * 密钥为空时传空串：OpenAI 官方 SDK 对空串不鉴权（移除 Authorization），为 null 时会回退 OPENAI_API_KEY 环境变量
+     */
+    private static OpenAiDelegateChatModel buildOpenAiChatModel(String openAiToken, String url,
+                                                                Map<String, String> headers) {
+        OpenAiChatOptions options = OpenAiChatOptions.builder()
+                .baseUrl(buildOpenAiBaseUrl(url)).apiKey(normalizeOpenAiApiKey(openAiToken))
+                .customHeaders(headers).build();
+        return new OpenAiDelegateChatModel(OpenAiChatModel.builder()
+                .options(options)
+                .toolCallingManager(getToolCallingManager())
+                .build());
+    }
+
+    /**
+     * 规范化 OpenAI 官方 SDK 的密钥：为空时返回空串，表示不鉴权，避免回退 OPENAI_API_KEY 环境变量
+     */
+    private static String normalizeOpenAiApiKey(String apiKey) {
+        return StrUtil.isBlank(apiKey) ? "" : apiKey;
+    }
+
+    /**
+     * 可参考 {@link OpenAiChatAutoConfiguration} 的 openAiChatModel 方法
+     *
+     * 微软 Azure OpenAI 基于 OpenAI 官方 SDK 的 Azure 模式，url 为 Azure 的 endpoint
+     */
+    private static OpenAiDelegateChatModel buildAzureOpenAiChatModel(String apiKey, String url) {
+        return buildAzureOpenAiChatModel(apiKey, url, Collections.emptyMap());
+    }
+
+    private static OpenAiDelegateChatModel buildAzureOpenAiChatModel(String apiKey, String url,
+                                                                     Map<String, String> headers) {
+        OpenAiChatOptions options = OpenAiChatOptions.builder()
+                .baseUrl(url).apiKey(apiKey).azure(true).customHeaders(headers).build();
+        return new OpenAiDelegateChatModel(OpenAiChatModel.builder()
+                .options(options)
+                .toolCallingManager(getToolCallingManager())
+                .build());
+    }
+
+    /**
+     * 可参考 {@link AnthropicChatAutoConfiguration} 的 anthropicChatModel 方法
      */
     private static AnthropicChatModel buildAnthropicChatModel(String apiKey, String url) {
-        AnthropicChatOptions.Builder optionsBuilder = AnthropicChatOptions.builder().apiKey(apiKey);
+        return buildAnthropicChatModel(apiKey, url, Collections.emptyMap());
+    }
+
+    private static AnthropicChatModel buildAnthropicChatModel(String apiKey, String url, Map<String, String> headers) {
+        AnthropicChatOptions.Builder optionsBuilder = AnthropicChatOptions.builder().apiKey(apiKey)
+                .customHeaders(headers);
         if (StrUtil.isNotEmpty(url)) {
             optionsBuilder.baseUrl(url);
         }
         return AnthropicChatModel.builder()
                 .options(optionsBuilder.build())
+                .toolCallingManager(getToolCallingManager())
                 .build();
     }
 
     /**
-     * 可参考 {@link GoogleGenAiChatAutoConfiguration} 的 googleGenAiChatModel 方法
+     * 获得 OpenAI 官方 SDK 的 baseUrl
+     *
+     * 原 OpenAiApi 的请求路径为 url + /v1/chat/completions，而 OpenAI 官方 SDK 为 baseUrl + /chat/completions，
+     * 所以补上 /v1，保持 API 秘钥已配置的 url 可用；已以 /v1 结尾的 url 不重复补
+     *
+     * @param url API 秘钥配置的 url，为空时使用 OpenAI 官方地址
+     * @return baseUrl
      */
-    private static GoogleGenAiChatModel buildGeminiChatModel(String apiKey, String url) {
-        Client.Builder clientBuilder = Client.builder().apiKey(apiKey);
-        if (StrUtil.isNotBlank(url)) {
-            clientBuilder.httpOptions(HttpOptions.builder()
-                    .baseUrl(url)
-                    // TeamOrouter 的 Gemini 原生协议使用 Authorization Bearer 鉴权
-                    .headers(Collections.singletonMap("Authorization", "Bearer " + apiKey))
-                    .build());
-        }
-        return GoogleGenAiChatModel.builder()
-                .genAiClient(clientBuilder.build())
-                .options(GoogleGenAiChatOptions.builder()
-                        .model("gemini-2.5-flash")
-                        .build())
-                .toolCallingManager(SpringUtil.getBean(ToolCallingManager.class))
-                .retryTemplate(RetryUtils.DEFAULT_RETRY_TEMPLATE)
-                .observationRegistry(SpringUtil.getBean(ObservationRegistry.class))
-                .build();
+    private static String buildOpenAiBaseUrl(String url) {
+        String baseUrl = StrUtil.removeSuffix(StrUtil.blankToDefault(url, OPENAI_DEFAULT_BASE_URL), "/");
+        return StrUtil.endWith(baseUrl, "/v1") ? baseUrl : baseUrl + "/v1";
+    }
+
+    /**
+     * 可参考 {@link AiAutoConfiguration#buildGeminiChatClient(YudaoAiProperties.Chat)}
+     */
+    private static GeminiChatModel buildGeminiChatModel(String apiKey, String url) {
+        YudaoAiProperties.Chat properties = new YudaoAiProperties.Chat()
+                .setBaseUrl(url)
+                .setApiKey(apiKey);
+        return new AiAutoConfiguration().buildGeminiChatClient(properties);
     }
 
     /**
      * 可参考 {@link OpenAiImageAutoConfiguration} 的 openAiImageModel 方法
      */
     private OpenAiImageModel buildOpenAiImageModel(String openAiToken, String url) {
-        OpenAiImageOptions.Builder optionsBuilder = OpenAiImageOptions.builder().apiKey(openAiToken);
-        if (StrUtil.isNotEmpty(url)) {
-            optionsBuilder.baseUrl(url);
-        }
-        return OpenAiImageModel.builder()
-                .options(optionsBuilder.build())
-                .build();
+        OpenAiImageOptions options = OpenAiImageOptions.builder()
+                .baseUrl(buildOpenAiBaseUrl(url)).apiKey(openAiToken).build();
+        return new OpenAiImageModel(options);
     }
 
     /**
@@ -680,9 +952,14 @@ public class AiModelFactoryImpl implements AiModelFactory {
      * 可参考 {@link OllamaChatAutoConfiguration} 的 ollamaChatModel 方法
      */
     private static OllamaChatModel buildOllamaChatModel(String url) {
-        OllamaApi ollamaApi = OllamaApi.builder().baseUrl(url).build();
+        return buildOllamaChatModel(url, Collections.emptyMap());
+    }
+
+    private static OllamaChatModel buildOllamaChatModel(String url, Map<String, String> headers) {
+        OllamaApi ollamaApi = buildOllamaApi(url, headers);
         return OllamaChatModel.builder()
                 .ollamaApi(ollamaApi)
+                .toolCallingManager(getToolCallingManager())
                 .build();
     }
 
@@ -697,7 +974,7 @@ public class AiModelFactoryImpl implements AiModelFactory {
         return new StabilityAiImageModel(stabilityAiApi);
     }
 
-    private ChatModel buildGrokChatModel(String apiKey,String url) {
+    private GrokChatModel buildGrokChatModel(String apiKey, String url) {
         YudaoAiProperties.Chat properties = new YudaoAiProperties.Chat()
                 .setBaseUrl(url)
                 .setApiKey(apiKey);
@@ -707,14 +984,16 @@ public class AiModelFactoryImpl implements AiModelFactory {
     // ========== 各种创建 EmbeddingModel 的方法 ==========
 
     /**
-     * 可参考 {@link DashScopeEmbeddingAutoConfiguration} 的 DashScopeEmbeddingModel 方法
+     * 可参考 {@link DashScopeEmbeddingAutoConfiguration} 的 dashscopeEmbeddingModel 方法
      */
     private DashScopeEmbeddingModel buildTongYiEmbeddingModel(String apiKey, String model) {
-        return AiAutoConfiguration.buildTongYiEmbeddingModel(apiKey, model);
+        DashScopeApi dashScopeApi = DashScopeApi.builder().apiKey(apiKey).build();
+        DashScopeEmbeddingOptions dashScopeEmbeddingOptions = DashScopeEmbeddingOptions.builder().withModel(model).build();
+        return new DashScopeEmbeddingModel(dashScopeApi, MetadataMode.EMBED, dashScopeEmbeddingOptions);
     }
 
-    private OllamaEmbeddingModel buildOllamaEmbeddingModel(String url, String model) {
-        OllamaApi ollamaApi = OllamaApi.builder().baseUrl(url).build();
+    private OllamaEmbeddingModel buildOllamaEmbeddingModel(String url, String model, Map<String, String> headers) {
+        OllamaApi ollamaApi = buildOllamaApi(url, headers);
         OllamaEmbeddingOptions ollamaOptions = OllamaEmbeddingOptions.builder().model(model).build();
         return OllamaEmbeddingModel.builder()
                 .ollamaApi(ollamaApi)
@@ -723,34 +1002,41 @@ public class AiModelFactoryImpl implements AiModelFactory {
     }
 
     /**
-     * 可参考 {@link OpenAiEmbeddingAutoConfiguration} 的 openAiEmbeddingModel 方法
+     * 创建 OllamaApi：请求 Header 为空时保持 SDK 默认的 RestClient / WebClient
      */
-    private OpenAiEmbeddingModel buildOpenAiEmbeddingModel(String openAiToken, String url, String model) {
-        OpenAiEmbeddingOptions.Builder optionsBuilder = OpenAiEmbeddingOptions.builder()
-                .apiKey(openAiToken)
-                .model(model);
-        if (StrUtil.isNotEmpty(url)) {
-            optionsBuilder.baseUrl(url);
+    private static OllamaApi buildOllamaApi(String url, Map<String, String> headers) {
+        OllamaApi.Builder builder = OllamaApi.builder().baseUrl(url);
+        if (CollUtil.isNotEmpty(headers)) {
+            builder.restClientBuilder(RestClient.builder().defaultHeaders(httpHeaders -> headers.forEach(httpHeaders::set)))
+                    .webClientBuilder(WebClient.builder().defaultHeaders(httpHeaders -> headers.forEach(httpHeaders::set)));
         }
-        return OpenAiEmbeddingModel.builder()
-                .metadataMode(MetadataMode.EMBED)
-                .options(optionsBuilder.build())
-                .build();
+        return builder.build();
     }
 
-    private OpenAiEmbeddingModel buildAzureOpenAiEmbeddingModel(String openAiToken, String url, String model) {
-        OpenAiEmbeddingOptions.Builder optionsBuilder = OpenAiEmbeddingOptions.builder()
-                .apiKey(openAiToken)
-                .model(model)
-                .deploymentName(model)
-                .azure(true);
-        if (StrUtil.isNotEmpty(url)) {
-            optionsBuilder.baseUrl(url);
-        }
-        return OpenAiEmbeddingModel.builder()
-                .metadataMode(MetadataMode.EMBED)
-                .options(optionsBuilder.build())
-                .build();
+    /**
+     * 可参考 {@link OpenAiEmbeddingAutoConfiguration} 的 openAiEmbeddingModel 方法
+     *
+     * 密钥为空时不鉴权，原因同 {@link #buildOpenAiChatModel(String, String, Map)}
+     */
+    private OpenAiEmbeddingModel buildOpenAiEmbeddingModel(String openAiToken, String url, String model,
+                                                           Map<String, String> headers) {
+        OpenAiEmbeddingOptions options = OpenAiEmbeddingOptions.builder()
+                .baseUrl(buildOpenAiBaseUrl(url)).apiKey(normalizeOpenAiApiKey(openAiToken)).model(model)
+                .customHeaders(headers).build();
+        return new OpenAiEmbeddingModel(MetadataMode.EMBED, options);
+    }
+
+    /**
+     * 可参考 {@link OpenAiEmbeddingAutoConfiguration} 的 openAiEmbeddingModel 方法
+     *
+     * 微软 Azure OpenAI 基于 OpenAI 官方 SDK 的 Azure 模式，url 为 Azure 的 endpoint，model 为部署名
+     */
+    private OpenAiEmbeddingModel buildAzureOpenAiEmbeddingModel(String apiKey, String url, String model,
+                                                                Map<String, String> headers) {
+        OpenAiEmbeddingOptions options = OpenAiEmbeddingOptions.builder()
+                .baseUrl(url).apiKey(apiKey).azure(true).deploymentName(model).model(model)
+                .customHeaders(headers).build();
+        return new OpenAiEmbeddingModel(MetadataMode.EMBED, options);
     }
 
     // ========== 各种创建 VectorStore 的方法 ==========
@@ -813,7 +1099,6 @@ public class AiModelFactoryImpl implements AiModelFactory {
      */
     private RedisVectorStore buildRedisVectorStore(EmbeddingModel embeddingModel,
                                                    Map<String, Class<?>> metadataFields) {
-        // 创建 RedisClient 对象
         RedisClient redisClient = buildRedisClient();
         // 创建 RedisVectorStoreProperties 对象
         RedisVectorStoreProperties properties = SpringUtil.getBean(RedisVectorStoreProperties.class);
@@ -861,20 +1146,16 @@ public class AiModelFactoryImpl implements AiModelFactory {
             clientConfigBuilder.clientName(redisProperties.getClientName());
         }
         if (redisProperties.getTimeout() != null) {
-            clientConfigBuilder.socketTimeoutMillis(toMillis(redisProperties.getTimeout()));
+            clientConfigBuilder.socketTimeoutMillis(Math.toIntExact(redisProperties.getTimeout().toMillis()));
         }
         if (redisProperties.getConnectTimeout() != null) {
-            clientConfigBuilder.connectionTimeoutMillis(toMillis(redisProperties.getConnectTimeout()));
+            clientConfigBuilder.connectionTimeoutMillis(Math.toIntExact(redisProperties.getConnectTimeout().toMillis()));
         }
         JedisClientConfig clientConfig = clientConfigBuilder.build();
         return RedisClient.builder()
                 .hostAndPort(new HostAndPort(redisProperties.getHost(), redisProperties.getPort()))
                 .clientConfig(clientConfig)
                 .build();
-    }
-
-    private static int toMillis(Duration duration) {
-        return Math.toIntExact(duration.toMillis());
     }
 
     /**
@@ -913,7 +1194,7 @@ public class AiModelFactoryImpl implements AiModelFactory {
     }
 
     private static ObjectProvider<ObservationRegistry> getObservationRegistry() {
-        return new ObjectProvider<>() {
+        return new ObjectProvider<ObservationRegistry>() {
 
             @Override
             public ObservationRegistry getObject() throws BeansException {
@@ -924,7 +1205,7 @@ public class AiModelFactoryImpl implements AiModelFactory {
     }
 
     private static ObjectProvider<VectorStoreObservationConvention> getCustomObservationConvention() {
-        return new ObjectProvider<>() {
+        return new ObjectProvider<VectorStoreObservationConvention>() {
 
             @Override
             public VectorStoreObservationConvention getObject() throws BeansException {
@@ -938,15 +1219,8 @@ public class AiModelFactoryImpl implements AiModelFactory {
         return SpringUtil.getBean(BatchingStrategy.class);
     }
 
-    private static ObjectProvider<EmbeddingModelObservationConvention> getEmbeddingModelObservationConvention() {
-        return new ObjectProvider<>() {
-
-            @Override
-            public EmbeddingModelObservationConvention getObject() throws BeansException {
-                return SpringUtil.getBean(EmbeddingModelObservationConvention.class);
-            }
-
-        };
+    private static ToolCallingManager getToolCallingManager() {
+        return SpringUtil.getBean(ToolCallingManager.class);
     }
 
 }

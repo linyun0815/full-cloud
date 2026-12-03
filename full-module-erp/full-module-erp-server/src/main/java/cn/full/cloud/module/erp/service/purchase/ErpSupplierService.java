@@ -1,8 +1,10 @@
 package cn.full.cloud.module.erp.service.purchase;
 
 import cn.full.cloud.framework.common.pojo.PageResult;
+import cn.full.cloud.module.erp.controller.admin.purchase.vo.supplier.ErpSupplierImportExcelVO;
 import cn.full.cloud.module.erp.controller.admin.purchase.vo.supplier.ErpSupplierPageReqVO;
 import cn.full.cloud.module.erp.controller.admin.purchase.vo.supplier.ErpSupplierSaveReqVO;
+import cn.full.cloud.module.erp.controller.admin.common.vo.ErpImportRespVO;
 import cn.full.cloud.module.erp.dal.dataobject.purchase.ErpSupplierDO;
 import jakarta.validation.Valid;
 
@@ -90,5 +92,14 @@ public interface ErpSupplierService {
      * @return 供应商列表
      */
     List<ErpSupplierDO> getSupplierListByStatus(Integer status);
+
+    /**
+     * 导入供应商
+     *
+     * @param list           Excel 数据
+     * @param updateSupport 是否支持更新已存在的供应商
+     * @return 导入结果
+     */
+    ErpImportRespVO importSupplierList(List<ErpSupplierImportExcelVO> list, boolean updateSupport);
 
 }

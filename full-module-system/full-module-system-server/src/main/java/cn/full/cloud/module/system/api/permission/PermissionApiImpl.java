@@ -2,6 +2,7 @@ package cn.full.cloud.module.system.api.permission;
 
 import cn.full.cloud.framework.common.pojo.CommonResult;
 import cn.full.cloud.framework.common.biz.system.permission.dto.DeptDataPermissionRespDTO;
+import cn.full.cloud.module.system.dal.dataobject.permission.RoleDO;
 import cn.full.cloud.module.system.service.permission.PermissionService;
 import org.springframework.context.annotation.Primary;
 import org.springframework.validation.annotation.Validated;
@@ -12,6 +13,7 @@ import java.util.Collection;
 import java.util.Set;
 
 import static cn.full.cloud.framework.common.pojo.CommonResult.success;
+import static cn.full.cloud.framework.common.util.collection.CollectionUtils.convertSet;
 
 @RestController // 提供 RESTful API 接口，给 Feign 调用
 @Validated
@@ -24,6 +26,11 @@ public class PermissionApiImpl implements PermissionApi {
     @Override
     public CommonResult<Set<Long>> getUserRoleIdListByRoleIds(Collection<Long> roleIds) {
         return success(permissionService.getUserRoleIdListByRoleId(roleIds));
+    }
+
+    @Override
+    public CommonResult<Set<String>> getEnabledUserRoleCodeList(Long userId) {
+        return success(convertSet(permissionService.getEnableUserRoleListByUserIdFromCache(userId), RoleDO::getCode));
     }
 
     @Override

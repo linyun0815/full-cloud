@@ -1,8 +1,8 @@
 -- ----------------------------
 -- 分布式事务示例：2 个独立的演示库，各自包含一张业务表 + Seata AT 模式的 undo_log 表
 --
--- 1. yudao_seata_order：订单库，对应 seata_order 数据源（system-server 发起方）
---    yudao_seata_account：账户库，对应 seata_account 数据源（infra-server 参与方）
+-- 1. yudao_seata_order：订单库，对应 seata_order 数据源（单体：full-server；微服务：system-server 发起方）
+--    yudao_seata_account：账户库，对应 seata_account 数据源（单体：full-server；微服务：infra-server 参与方）
 -- 2. 本脚本使用「库名.表名」，可以在同一个 MySQL 实例上直接执行，可重复执行；
 --    如果两个库在不同的 MySQL 实例上，则分别执行对应库的语句
 -- 3. undo_log 必须和业务表在同一个库中，Seata Server 不需要这张表

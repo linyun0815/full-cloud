@@ -3,10 +3,10 @@
 FROM eclipse-temurin:25-jre
 
 ## 创建目录，并使用它作为工作目录
-RUN mkdir -p /full-module-trade-server
-WORKDIR /full-module-trade-server
+RUN mkdir -p /full-module-trade-biz
+WORKDIR /full-module-trade-biz
 ## 将后端项目的 Jar 文件，复制到镜像中
-COPY ./target/full-module-trade-server.jar app.jar
+COPY ./target/full-module-trade-biz.jar app.jar
 
 ## 设置 TZ 时区
 ## 设置 JAVA_OPTS 环境变量，可通过 docker run -e "JAVA_OPTS=" 进行覆盖

@@ -17,6 +17,7 @@ import cn.full.cloud.framework.common.pojo.PageResult;
 import cn.full.cloud.framework.common.util.collection.CollectionUtils;
 import cn.full.cloud.framework.common.util.date.DateUtils;
 import cn.full.cloud.framework.common.util.date.LocalDateTimeUtils;
+import cn.full.cloud.framework.common.util.json.JsonUtils;
 import cn.full.cloud.framework.common.util.object.BeanUtils;
 import cn.full.cloud.framework.common.util.object.ObjectUtils;
 import cn.full.cloud.framework.common.util.string.StrUtils;
@@ -34,6 +35,7 @@ import cn.full.cloud.module.infra.enums.codegen.CodegenTemplateTypeEnum;
 import cn.full.cloud.module.infra.enums.codegen.CodegenVOTypeEnum;
 import cn.full.cloud.module.infra.framework.codegen.config.CodegenProperties;
 import com.baomidou.mybatisplus.annotation.DbType;
+import com.baomidou.mybatisplus.extension.handlers.Jackson3TypeHandler;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableTable;
 import com.google.common.collect.Maps;
@@ -309,7 +311,7 @@ public class CodegenEngine {
     private Boolean jakartaEnable;
 
     /**
-     * 是否为 yudao-cloud 项目，用于解决 Boot 和 Cloud 的 api 模块兼容性问题
+     * 是否为 full-cloud 项目，用于解决 Boot 和 Cloud 的 api 模块兼容性问题
      *
      * true  - 需要有 full-module-xxx-api 模块
      * false - 不需要有，使用 api、enum 包即可
@@ -372,6 +374,10 @@ public class CodegenEngine {
         globalBindingMap.put("OperateTypeEnumClassName", OperateTypeEnum.class.getName());
         globalBindingMap.put("BeanUtils", BeanUtils.class.getName());
         globalBindingMap.put("CollectionUtilsClassName", CollectionUtils.class.getName());
+        // 模板 Helper：集合（多选）字段等通用逻辑
+        globalBindingMap.put("codegenHelper", new CodegenHelper());
+        globalBindingMap.put("JacksonTypeHandlerClassName", Jackson3TypeHandler.class.getName());
+        globalBindingMap.put("JsonUtilsClassName", JsonUtils.class.getName());
     }
 
     /**
@@ -730,7 +736,7 @@ public class CodegenEngine {
     }
 
     private static String vueFilePath(String path) {
-        return "yudao-ui-${sceneEnum.basePackage}-vue2/" + // 顶级目录
+        return "full-ui-${sceneEnum.basePackage}-vue2/" + // 顶级目录
                 "src/" + path;
     }
 
@@ -739,7 +745,7 @@ public class CodegenEngine {
     }
 
     private static String vue3FilePath(String path) {
-        return "yudao-ui-${sceneEnum.basePackage}-vue3/" + // 顶级目录
+        return "full-ui-${sceneEnum.basePackage}-vue3/" + // 顶级目录
                 "src/" + path;
     }
 
@@ -748,12 +754,12 @@ public class CodegenEngine {
     }
 
     private static String vue3UniappFilePath(String path) {
-        return "yudao-ui-${sceneEnum.basePackage}-uniapp/" + // 顶级目录
+        return "full-ui-${sceneEnum.basePackage}-uniapp/" + // 顶级目录
                 "src/" + path;
     }
 
     private static String vue3VbenFilePath(String path) {
-        return "yudao-ui-${sceneEnum.basePackage}-vben/" + // 顶级目录
+        return "full-ui-${sceneEnum.basePackage}-vben/" + // 顶级目录
                 "src/" + path;
     }
 

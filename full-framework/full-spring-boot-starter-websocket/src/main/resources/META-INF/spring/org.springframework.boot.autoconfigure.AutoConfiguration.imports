@@ -1,1 +1,2 @@
 cn.full.cloud.framework.websocket.config.YudaoWebSocketAutoConfiguration
+cn.full.cloud.framework.sse.config.YudaoSseAutoConfiguration

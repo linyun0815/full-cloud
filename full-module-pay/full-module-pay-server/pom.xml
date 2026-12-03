@@ -83,6 +83,13 @@
             <artifactId>full-spring-boot-starter-job</artifactId>
         </dependency>
 
+        <!-- Test 测试相关 -->
+        <dependency>
+            <groupId>cn.full.cloud</groupId>
+            <artifactId>full-spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- 监控相关 -->
         <dependency>
             <groupId>cn.full.cloud</groupId>

@@ -65,7 +65,7 @@ public class DouBaoSpeechModel extends AbstractAiSpeechModel {
     /**
      * user.uid：调用层不读取登录用户，使用固定的非个人标识
      */
-    private static final String USER_UID = "yudao-ai-speech";
+    private static final String USER_UID = "full-ai-speech";
 
     public static final String METADATA_LOG_ID = "logId";
     public static final String METADATA_CLIENT_REQUEST_ID = "clientRequestId";

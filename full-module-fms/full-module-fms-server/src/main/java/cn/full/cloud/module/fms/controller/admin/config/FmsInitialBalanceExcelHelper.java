@@ -153,7 +153,7 @@ public final class FmsInitialBalanceExcelHelper {
                         numberEditableStyle, amountEditableStyle);
             }
             // 3. 保护工作表并补充填写说明
-            sheet.protectSheet("yudao-fms");
+            sheet.protectSheet("full-fms");
             sheet.createFreezePane(4, 2);
             writeInstructions(workbook);
             workbook.write(output);

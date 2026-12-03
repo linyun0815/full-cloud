@@ -177,7 +177,7 @@ public class PayTransferServiceImpl implements PayTransferService {
     /**
      * 获取重新发起转账使用的转账单号
      *
-     * 参考 <a href="https://gitee.com/yudaocode/yudao-mall-uniapp/issues/ID0PFR">佣金提现超时后重新转账</a>
+     * 参考 <a href="https://gitee.com/yudaocode/full-mall-uniapp/issues/ID0PFR">佣金提现超时后重新转账</a>
      *
      * @param channel 支付渠道
      * @param client 支付客户端

@@ -16,15 +16,15 @@ spring:
     sentinel:
       eager: true # 启动时就初始化 Sentinel、连接 Dashboard；默认 false，第一次请求时才初始化
       transport:
-        dashboard: ${FULL_SENTINEL_DASHBOARD:} # Sentinel Dashboard 地址，例如说 127.0.0.1:8858；为空时不连接 Dashboard，规则照常生效
+        dashboard: ${YUDAO_SENTINEL_DASHBOARD:} # Sentinel Dashboard 地址，例如说 127.0.0.1:8858；为空时不连接 Dashboard，规则照常生效
         port: 8719 # Sentinel 的命令端口，没有鉴权，只能在内网访问；同一台机器的多个服务需要不同端口，被占用时 Sentinel 会自动递增
       datasource:
         gw-api-group: # 自定义 API 分组：定义哪些请求路径属于一个 API，供 gw-flow 规则按 API 限流
           nacos:
             server-addr: ${spring.cloud.nacos.server-addr}
             namespace: ${spring.cloud.nacos.config.namespace}
-            username: ${FULL_NACOS_USERNAME:${spring.cloud.nacos.username:}} # Nacos 开启鉴权时需要；未设置环境变量时，使用服务自己的 Nacos 账号
-            password: ${FULL_NACOS_PASSWORD:${spring.cloud.nacos.password:}}
+            username: ${YUDAO_NACOS_USERNAME:${spring.cloud.nacos.username:}} # Nacos 开启鉴权时需要；未设置环境变量时，使用服务自己的 Nacos 账号
+            password: ${YUDAO_NACOS_PASSWORD:${spring.cloud.nacos.password:}}
             group-id: SENTINEL_GROUP
             data-id: ${spring.application.name}-gw-api-group-rules.json # 即 gateway-server-gw-api-group-rules.json
             data-type: json
@@ -33,8 +33,8 @@ spring:
           nacos:
             server-addr: ${spring.cloud.nacos.server-addr}
             namespace: ${spring.cloud.nacos.config.namespace}
-            username: ${FULL_NACOS_USERNAME:${spring.cloud.nacos.username:}}
-            password: ${FULL_NACOS_PASSWORD:${spring.cloud.nacos.password:}}
+            username: ${YUDAO_NACOS_USERNAME:${spring.cloud.nacos.username:}}
+            password: ${YUDAO_NACOS_PASSWORD:${spring.cloud.nacos.password:}}
             group-id: SENTINEL_GROUP
             data-id: ${spring.application.name}-gw-flow-rules.json # 即 gateway-server-gw-flow-rules.json
             data-type: json
@@ -47,15 +47,15 @@ spring:
     sentinel:
       eager: true # 启动时就初始化 Sentinel、连接 Dashboard；默认 false，第一次请求时才初始化
       transport:
-        dashboard: ${FULL_SENTINEL_DASHBOARD:} # Sentinel Dashboard 地址，例如说 127.0.0.1:8858；为空时不连接 Dashboard，规则照常生效
+        dashboard: ${YUDAO_SENTINEL_DASHBOARD:} # Sentinel Dashboard 地址，例如说 127.0.0.1:8858；为空时不连接 Dashboard，规则照常生效
         port: 8720 # Sentinel 的命令端口，与 gateway-server 的 8719 错开，没有鉴权，只能在内网访问
       datasource:
         flow: # 限流规则：示例是 URL 资源 /admin-api/system/sentinel-demo/flow
           nacos:
             server-addr: ${spring.cloud.nacos.server-addr}
             namespace: ${spring.cloud.nacos.config.namespace}
-            username: ${FULL_NACOS_USERNAME:${spring.cloud.nacos.username:}} # Nacos 开启鉴权时需要；未设置环境变量时，使用服务自己的 Nacos 账号
-            password: ${FULL_NACOS_PASSWORD:${spring.cloud.nacos.password:}}
+            username: ${YUDAO_NACOS_USERNAME:${spring.cloud.nacos.username:}} # Nacos 开启鉴权时需要；未设置环境变量时，使用服务自己的 Nacos 账号
+            password: ${YUDAO_NACOS_PASSWORD:${spring.cloud.nacos.password:}}
             group-id: SENTINEL_GROUP
             data-id: ${spring.application.name}-flow-rules.json # 即 system-server-flow-rules.json
             data-type: json
@@ -64,8 +64,8 @@ spring:
           nacos:
             server-addr: ${spring.cloud.nacos.server-addr}
             namespace: ${spring.cloud.nacos.config.namespace}
-            username: ${FULL_NACOS_USERNAME:${spring.cloud.nacos.username:}}
-            password: ${FULL_NACOS_PASSWORD:${spring.cloud.nacos.password:}}
+            username: ${YUDAO_NACOS_USERNAME:${spring.cloud.nacos.username:}}
+            password: ${YUDAO_NACOS_PASSWORD:${spring.cloud.nacos.password:}}
             group-id: SENTINEL_GROUP
             data-id: ${spring.application.name}-degrade-rules.json # 即 system-server-degrade-rules.json
             data-type: json

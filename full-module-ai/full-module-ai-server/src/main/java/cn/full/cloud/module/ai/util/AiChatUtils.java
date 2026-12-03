@@ -8,14 +8,13 @@ import cn.full.cloud.framework.security.core.util.SecurityFrameworkUtils;
 import cn.full.cloud.framework.tenant.core.context.TenantContextHolder;
 import cn.full.cloud.module.ai.enums.model.AiPlatformEnum;
 import cn.full.cloud.module.ai.framework.ai.core.model.openai.OpenAiDelegateChatModel;
+import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.messages.*;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.deepseek.DeepSeekAssistantMessage;
 import org.springframework.ai.deepseek.DeepSeekChatOptions;
-import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
-import org.springframework.ai.google.genai.common.GoogleGenAiThinkingLevel;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.tool.ToolCallback;
@@ -30,6 +29,7 @@ import java.util.*;
  *
  * @author 芋道源码
  */
+@SuppressWarnings("removal")
 public class AiChatUtils {
 
     public static final String TOOL_CONTEXT_LOGIN_USER = "LOGIN_USER";
@@ -40,8 +40,6 @@ public class AiChatUtils {
      *
      * @see <a href="https://bailian.console.aliyun.com/cn-beijing/?tab=model#/model-market/all?providers=qwen&capabilities=VU">模型广场</a>
      * @see <a href="https://help.aliyun.com/zh/model-studio/error-code#error-url">必须开启 withMultiModel 参数</a>
-     *
-     * 特殊：Spring AI 2.x 下通义对话走百炼的 OpenAI 兼容接口，不再需要 multiModel 参数，暂不使用本名单；保留与 JDK17 分支一致
      */
     public static final Set<String> TONG_YI_MULTI_MODELS = SetUtils.asSet(
             // qwen3.5 / 3.6 / 3.7 / 3.8 系列（统一多模态主干）
@@ -74,8 +72,7 @@ public class AiChatUtils {
     /**
      * 构建 ChatOptions
      *
-     * @param hasMedia 本次 Prompt 是否含 Media（包括选入上下文的历史消息）。
-     *                 JDK17 的通义含 Media 时必须走多模态接口；Spring AI 2.x 的通义走 OpenAI 兼容接口，暂不使用
+     * @param hasMedia 本次 Prompt 是否含 Media（包括选入上下文的历史消息）。通义含 Media 时必须走多模态接口
      */
     public static ChatOptions buildChatOptions(AiPlatformEnum platform, String model, Double temperature, Integer maxTokens,
                                                List<ToolCallback> toolCallbacks, Map<String, Object> toolContext,
@@ -86,10 +83,9 @@ public class AiChatUtils {
     /**
      * 构建 ChatOptions（带思考参数）
      *
-     * @param hasMedia 本次 Prompt 是否含 Media（包括选入上下文的历史消息），同上
+     * @param hasMedia 本次 Prompt 是否含 Media（包括选入上下文的历史消息）。通义含 Media 时必须走多模态接口
      * @param reasoningOptions 思考参数（{@link AiReasoningUtils#getReasoningOptions} 返回的深拷贝），null 表示未配置思考，与原有行为一致。
-     *                       通义追加到 extraBody；OpenAI 路由 reasoning_effort 写强类型字段、其余键追加到 extraBody；
-     *                       Gemini 映射到 Google GenAI 原生的 thinkingLevel、thinkingBudget；
+     *                       通义映射到原生字段；OpenAI 路由 reasoning_effort 写强类型字段、其余键追加到 extraBody；
      *                       DeepSeek 族不处理，参数已装在 ChatModel 实例的 HTTP 层
      */
     public static ChatOptions buildChatOptions(AiPlatformEnum platform, String model, Double temperature, Integer maxTokens,
@@ -100,18 +96,21 @@ public class AiChatUtils {
         // noinspection EnhancedSwitchMigration
         switch (platform) {
             case ALIBABA:
-                // 通义走百炼的 OpenAI 兼容接口（参见 TongYiChatModel）：图片按 OpenAI 格式放在消息中，不再需要 DashScope 的 multiModel 参数；
-                // enable_thinking、thinking_budget 不是 OpenAI 标准字段，追加到 extraBody。
-                // 特殊：不设置 streamUsage，Spring AI 2.x 流式默认只发送 include_usage = true，用于返回用量
-                Map<String, Object> tongYiExtraBody = new LinkedHashMap<>();
-                tongYiExtraBody.put(AiReasoningUtils.ALIBABA_ENABLE_THINKING, true); // TODO 芋艿：默认都开启 thinking 模式，后续可以让用户配置
+                DashScopeChatOptions.DashScopeChatOptionsBuilder dashScopeBuilder = DashScopeChatOptions.builder()
+                        .model(model).temperature(temperature).maxToken(maxTokens)
+                        .enableThinking(true) // TODO 芋艿：默认都开启 thinking 模式，后续可以让用户配置
+                        .multiModel(hasMedia || TONG_YI_MULTI_MODELS.contains(model)) // 含 Media 必须走多模态接口；纯文本按名单保持原通道
+                        .toolCallbacks(toolCallbacks).toolContext(toolContext);
                 if (reasoningOptions != null) {
                     // 已配置思考：保存时已保证 enable_thinking 为布尔值、thinking_budget 为正整数
-                    tongYiExtraBody.putAll(reasoningOptions);
+                    dashScopeBuilder.enableThinking(
+                            (Boolean) reasoningOptions.get(AiReasoningUtils.ALIBABA_ENABLE_THINKING));
+                    Object budget = reasoningOptions.get(AiReasoningUtils.ALIBABA_THINKING_BUDGET);
+                    if (budget instanceof Integer) {
+                        dashScopeBuilder.thinkingBudget((Integer) budget);
+                    }
                 }
-                return OpenAiChatOptions.builder().model(model).temperature(temperature).maxTokens(maxTokens)
-                        .extraBody(tongYiExtraBody)
-                        .toolCallbacks(toolCallbacks).toolContext(toolContext).build();
+                return dashScopeBuilder.build();
             case DEEPSEEK:
             case BYTEDANCE: // 复用 DeepSeek 客户端
             case TENCENT: // 复用 DeepSeek 客户端
@@ -127,11 +126,10 @@ public class AiChatUtils {
                 return DeepSeekChatOptions.builder().model(model).temperature(temperature).maxTokens(maxTokens)
                         .toolCallbacks(toolCallbacks).toolContext(toolContext).build();
             case OPENAI:
+            case GEMINI: // 复用 OpenAI 客户端
             case GROK: // 复用 OpenAI 客户端
-                // OpenAI 流式需开启才返回用量；复用客户端的 Grok 保持不开启
-                // 特殊：Spring AI 2.x 未设置 streamUsage 时，流式默认发送 include_usage = true，所以 Grok 需显式设置 false
                 OpenAiChatOptions.Builder openAiBuilder = OpenAiChatOptions.builder().model(model).temperature(temperature).maxTokens(maxTokens)
-                        .streamUsage(platform == AiPlatformEnum.OPENAI)
+                        .streamUsage(platform == AiPlatformEnum.OPENAI) // OpenAI 流式需开启才返回用量；复用客户端的厂商保持不发送
                         .toolCallbacks(toolCallbacks).toolContext(toolContext);
                 if (reasoningOptions != null) {
                     // 已配置思考：reasoning_effort 写强类型字段；其余键只追加到 extraBody（保存时已拒绝与强类型字段同名的键和 null）
@@ -148,30 +146,8 @@ public class AiChatUtils {
                     }
                 }
                 return openAiBuilder.build();
-            case GEMINI: // Spring AI 2.x 使用 Google GenAI 原生客户端
-                GoogleGenAiChatOptions.Builder geminiBuilder = GoogleGenAiChatOptions.builder().model(model)
-                        .temperature(temperature).maxOutputTokens(maxTokens)
-                        .toolCallbacks(toolCallbacks).toolContext(toolContext);
-                if (reasoningOptions != null) {
-                    // 已配置思考：保存时、发送前已按实际模型保证只有 reasoning_effort、thinking_budget 其中一个，
-                    // 且 thinkingLevel 只用于 Gemini 3 及以上（参见 AiReasoningUtils#validateGeminiReasoningOptions）
-                    Object effort = reasoningOptions.get(AiReasoningUtils.OPENAI_REASONING_EFFORT);
-                    if (effort != null) {
-                        if (AiReasoningUtils.GEMINI_REASONING_EFFORT_NONE.equals(effort)) {
-                            geminiBuilder.thinkingBudget(0); // 与 OpenAI 兼容层一致：none 表示关闭思考
-                        } else {
-                            geminiBuilder.thinkingLevel(GoogleGenAiThinkingLevel.valueOf(((String) effort).toUpperCase(Locale.ROOT)));
-                        }
-                    }
-                    Object budget = reasoningOptions.get(AiReasoningUtils.GEMINI_THINKING_BUDGET);
-                    if (budget instanceof Integer) {
-                        geminiBuilder.thinkingBudget((Integer) budget);
-                    }
-                }
-                return geminiBuilder.build();
-            case AZURE:
-                return OpenAiChatOptions.builder().model(model).deploymentName(model).azure(true)
-                        .temperature(temperature).maxTokens(maxTokens)
+            case AZURE: // 复用 OpenAI 客户端（Azure 模式），model 为部署名
+                return OpenAiChatOptions.builder().model(model).temperature(temperature).maxTokens(maxTokens)
                         .toolCallbacks(toolCallbacks).toolContext(toolContext).build();
             case ANTHROPIC:
                 return AnthropicChatOptions.builder().model(model).temperature(temperature).maxTokens(maxTokens)
@@ -229,8 +205,7 @@ public class AiChatUtils {
         if (output instanceof DeepSeekAssistantMessage) {
             return ((DeepSeekAssistantMessage) output).getReasoningContent();
         }
-        // 复用 OpenAiChatModel 的平台（OpenAI、Azure OpenAI、Grok、通义）流式：metadata 的 reasoningContent 为累计值，
-        // 取 OpenAiDelegateChatModel 计算的本次增量
+        // OpenAI 兼容平台：取 OpenAiDelegateChatModel 计算的本次增量
         if (output.getMetadata().containsKey(OpenAiDelegateChatModel.REASONING_CONTENT_DELTA)) {
             return MapUtil.getStr(output.getMetadata(), OpenAiDelegateChatModel.REASONING_CONTENT_DELTA);
         }

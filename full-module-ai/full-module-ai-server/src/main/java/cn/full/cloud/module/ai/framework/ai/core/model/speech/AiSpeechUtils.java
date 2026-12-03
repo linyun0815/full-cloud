@@ -4,7 +4,7 @@ import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.full.cloud.framework.common.util.json.JsonUtils;
-import tools.jackson.core.JacksonException;
+import cn.full.cloud.module.ai.util.AiSanitizerUtils;
 import tools.jackson.databind.JsonNode;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -21,6 +21,7 @@ import reactor.core.Exceptions;
 import reactor.core.publisher.Mono;
 import reactor.netty.http.client.HttpClient;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -70,14 +71,6 @@ public class AiSpeechUtils {
      * 地址中的查询参数：服务商返回的音频地址带临时签名，写入错误信息前打码
      */
     private static final Pattern URL_QUERY_PATTERN = Pattern.compile("(https?://[^\\s?#\"'<>]+)\\?[^\\s\"'<>]*");
-    /**
-     * Bearer 凭证
-     */
-    private static final Pattern BEARER_PATTERN = Pattern.compile("(?i)bearer\\s+[^\\s\"',;]+");
-    /**
-     * 控制字符
-     */
-    private static final Pattern CONTROL_PATTERN = Pattern.compile("[\\p{Cntrl}]+");
 
     // ========== 参数校验 ==========
 
@@ -333,7 +326,7 @@ public class AiSpeechUtils {
         }
         try {
             return JsonUtils.getObjectMapper().readTree(body);
-        } catch (JacksonException ex) { // Jackson 3 的解析异常为非受检的 JacksonException
+        } catch (tools.jackson.core.JacksonException ex) {
             return null;
         }
     }
@@ -350,18 +343,9 @@ public class AiSpeechUtils {
         if (StrUtil.isBlank(text)) {
             return "";
         }
-        String result = text;
-        if (secrets != null) {
-            for (String secret : secrets) {
-                if (StrUtil.isNotBlank(secret)) {
-                    result = result.replace(secret, "***");
-                }
-            }
-        }
-        result = URL_QUERY_PATTERN.matcher(result).replaceAll("$1?***");
-        result = BEARER_PATTERN.matcher(result).replaceAll("Bearer ***");
-        result = CONTROL_PATTERN.matcher(result).replaceAll(" ").trim();
-        return StrUtil.maxLength(result, MAX_ERROR_LENGTH);
+        // 语音特有：地址查询参数（临时签名）；其余（已知凭证、Bearer、控制字符、长度）复用通用脱敏
+        String result = URL_QUERY_PATTERN.matcher(text).replaceAll("$1?***");
+        return AiSanitizerUtils.sanitizeMessage(result, MAX_ERROR_LENGTH, secrets);
     }
 
 }

@@ -25,8 +25,8 @@ xxl-job 官方没有提供“精简版”调度中心，`xxl-job-admin` 是一�
 - 3.5.0 的四个破坏性变化，升级前必须处理：
   1. **context-path**：2.4.0 默认 `/xxl-job-admin`，3.5.0 默认 `/`；compose 已显式加 `--server.servlet.context-path=/xxl-job-admin` 保持执行器地址不变。
   2. **access token**：3.5.0 不再有全局 `xxl.job.accessToken`，改为按执行器组校验 `xxl_job_group.access_token`，其值必须等于执行器的 `XXL_JOB_ACCESS_TOKEN`。
-  3. **密码算法**：登录密码从 MD5 改为 SHA-256，旧哈希无法登录，迁移脚本会把 `admin` 重置为 `123456`。
-  4. **表结构**：`title/job_desc` 改名为 `name`，新增 `access_token`、`token` 列和多个索引，必须执行 xxl-job 源码仓库 `doc/db/upgrade_2.4.0_to_3.5.0.sql`。
+  3. **密码算法**：登录密码从 MD5 改为 SHA-256，旧哈希无法登录；全量脚本默认 `admin` 密码为 `123456`，登录后必须修改。
+  4. **表结构**：`title/job_desc` 改名为 `name`，新增 `access_token`、`token` 列和多个索引；旧库必须备份后删库重建，导入 xxl-job 源码仓库 `doc/db/tables_xxl_job.sql`。
 
 ### 1.3 内存预算
 
@@ -87,14 +87,12 @@ SQL
 
 把密码换成 `.env` 里的 `XXL_JOB_DB_PASSWORD`，不要直接复用 root 账号。
 
-### 3.2 导入表结构或迁移旧库
+### 3.2 导入表结构（全新库或重建旧库）
 
-表结构和迁移脚本不在本仓库，统一使用 xxl-job 源码仓库 `doc/db/` 下的文件。先在构建机把需要的 SQL 上传到服务器（与 4.1 构建镜像的是同一份源码）：
+表结构脚本不在本仓库，统一使用 xxl-job 源码仓库 `doc/db/` 下的文件。先在构建机把 SQL 上传到服务器（与 4.1 构建镜像的是同一份源码）：
 
 ```shell
 scp /path/to/xxl-job/doc/db/tables_xxl_job.sql root@服务器IP:/work/
-# 旧库升级时再上传
-scp /path/to/xxl-job/doc/db/upgrade_2.4.0_to_3.5.0.sql root@服务器IP:/work/
 ```
 
 **新库**：导入上游 3.5.0 脚本（创建 `xxl_job` 库、8 张表和默认账号 `admin / 123456`）：
@@ -113,11 +111,12 @@ VALUES ('system-server', 'system-server', 0, NULL, 'default_token', NOW()),
 SQL
 ```
 
-**已有 2.4.0 库**：先备份，再执行迁移脚本（包含去重、改列、索引、密码重置和 token 回填）：
+**已有 2.4.0 库**：不再提供原地迁移脚本。先备份（仅用于回滚），再删库重建并导入 3.5.0 全量脚本；旧任务配置、历史日志与旧用户不会保留，执行器组需按上面的 SQL 重新登记：
 
 ```shell
 docker exec -i mysql-mysql-1 sh -c 'exec mysqldump --single-transaction xxl_job' > xxl_job_2.4.0_backup.sql
-docker exec -i mysql-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < /work/upgrade_2.4.0_to_3.5.0.sql
+docker exec -i mysql-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "DROP DATABASE IF EXISTS xxl_job"'
+docker exec -i mysql-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < /work/tables_xxl_job.sql
 ```
 
 确认导入结果：
@@ -128,7 +127,7 @@ docker exec -i mysql-mysql-1 sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" x
 
 应看到 `xxl_job_info`、`xxl_job_log`、`xxl_job_registry` 等表、默认用户 `admin`，以及 `system-server`、`infra-server` 两个执行器组（上游脚本自带的示例组和示例任务可先删掉）。
 
-> 3.5.0 脚本会 `CREATE DATABASE`，重复执行会因表已存在而报错，属于正常现象。迁移脚本中的大表 DDL（日志索引、id 改 BIGINT）请在维护窗口执行。
+> 3.5.0 脚本会 `CREATE DATABASE IF NOT EXISTS` 并建表，重复执行会因表已存在而报错，属于正常现象。脚本包含日志表索引与 `id` 改 `BIGINT` 等大表变更，重建时请在维护窗口执行。
 
 ### 3.3 确认 `.env`
 
@@ -148,7 +147,7 @@ XXL_JOB_EXECUTOR_LOG_RETENTION_DAYS=7
 XXL_JOB_ENABLED=true
 ```
 
-`XXL_JOB_ACCESS_TOKEN` 只用于执行器；3.5.0 调度中心按执行器组校验，因此还需要保证 `xxl_job_group.access_token` 与它一致（3.2 的登记语句和迁移脚本都已设为 `default_token`）。建议部署稳定后改成随机值（如 `openssl rand -hex 24` 的输出），同时更新数据库中的组 token，改完重启 admin 和两个业务服务。
+`XXL_JOB_ACCESS_TOKEN` 只用于执行器；3.5.0 调度中心按执行器组校验，因此还需要保证 `xxl_job_group.access_token` 与它一致（3.2 的登记语句已设为 `default_token`）。建议部署稳定后改成随机值（如 `openssl rand -hex 24` 的输出），同时更新数据库中的组 token，改完重启 admin 和两个业务服务。
 
 ## 4. 启动调度中心
 
@@ -227,7 +226,7 @@ admin 只监听宿主机回环地址，推荐二选一：
 - **Nginx 反向代理（长期方案）**：见第 7 节，通过域名或子路径访问。
 - **SSH 隧道（临时验证）**：在本地执行 `ssh -L 9090:127.0.0.1:9090 root@服务器IP`，然后浏览器打开 `http://127.0.0.1:9090/xxl-job-admin`。
 
-默认账号 `admin / 123456`（初始化脚本内置；迁移脚本会把旧库的 admin 重置为该密码）。**登录后第一件事**：右上角“修改密码”，改成强密码。
+默认账号 `admin / 123456`（初始化脚本内置；旧库重建后也使用该默认账号）。**登录后第一件事**：右上角“修改密码”，改成强密码。
 
 ### 6.2 确认执行器在线
 
@@ -348,9 +347,9 @@ logging:
 | --- | --- |
 | 启动报找不到镜像 `full-xxl-job-admin:3.5.0` | 按 4.1 在构建机执行 `docker build`，或 `docker save` / `docker load` 到服务器 |
 | admin 启动报 `Table 'xxl_job.xxl_job_info' doesn't exist` | 未导入 SQL，执行 3.2 |
-| 启动报 `Unknown column 'job_desc'` / `'title'` | 旧库未迁移，执行 3.2 的 2.4.0 -> 3.5.0 迁移脚本 |
+| 启动报 `Unknown column 'job_desc'` / `'title'` | 旧库未重建，按 3.2 备份后删库并导入 3.5.0 全量脚本 |
 | 页面 404（`/xxl-job-admin/` 不存在） | 3.5.0 默认 context-path 为 `/`；确认 compose 的 `PARAMS` 含 `--server.servlet.context-path=/xxl-job-admin` |
-| 登录提示用户名或密码错误（旧库升级后） | 3.5.0 使用 SHA-256，旧 MD5 哈希失效；执行迁移脚本或 `UPDATE xxl_job_user SET password=SHA2('新密码',256)` |
+| 登录提示用户名或密码错误（旧库升级后） | 3.5.0 使用 SHA-256，旧 MD5 哈希失效；旧库应备份后重建（默认 `admin/123456`），如保留旧用户则执行 `UPDATE xxl_job_user SET password=SHA2('新密码',256)` |
 | 注册成功但触发报 token 不匹配 | 3.5.0 按执行器组校验 `xxl_job_group.access_token`，需与执行器 `XXL_JOB_ACCESS_TOKEN` 一致 |
 | admin 启动报数据库连接失败 | 检查 `XXL_JOB_DB_*`、MySQL 容器网络别名、账号权限 |
 | admin 启动报 `Access denied` | MySQL 9 默认 `caching_sha2_password`，Connector/J 8.0.32 支持；确认密码与 `CREATE USER` 一致 |
@@ -363,7 +362,7 @@ logging:
 
 ## 10. 回滚
 
-**注意**：3.5.0 的表结构是单向迁移，2.4.0 调度中心无法读取迁移后的库（缺少 `title/job_desc`）。回滚到 2.4.0 必须同时恢复 3.2 中备份的 `xxl_job_2.4.0_backup.sql`，并把业务服务的 `xxl-job-core` 退回 2.4.0。
+**注意**：3.5.0 的表结构与 2.4.0 不兼容，旧库只能备份后重建。回滚到 2.4.0 必须同时恢复 3.2 中备份的 `xxl_job_2.4.0_backup.sql`，并把业务服务的 `xxl-job-core` 退回 2.4.0。
 
 临时停用调度中心但保留 3.5.0 数据：
 

@@ -6,6 +6,7 @@ import cn.full.cloud.module.ai.framework.ai.core.model.AiModelFactory;
 import cn.full.cloud.module.ai.framework.ai.core.model.AiModelFactoryImpl;
 import cn.full.cloud.module.ai.framework.ai.core.model.baichuan.BaiChuanChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.doubao.DouBaoChatModel;
+import cn.full.cloud.module.ai.framework.ai.core.model.gemini.GeminiChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.grok.GrokChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.hunyuan.HunYuanChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.midjourney.api.MidjourneyApi;
@@ -15,35 +16,32 @@ import cn.full.cloud.module.ai.framework.ai.core.model.moonshot.MoonshotChatMode
 import cn.full.cloud.module.ai.framework.ai.core.model.siliconflow.SiliconFlowApiConstants;
 import cn.full.cloud.module.ai.framework.ai.core.model.siliconflow.SiliconFlowChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.stepfun.StepFunChatModel;
-import cn.full.cloud.module.ai.framework.ai.core.model.tongyi.TongYiChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.xinghuo.XingHuoChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.yiyan.YiYanChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.model.zhipu.ZhiPuChatModel;
 import cn.full.cloud.module.ai.framework.ai.core.reasoning.AiRequestBodyPatcher;
 import cn.full.cloud.module.ai.framework.ai.core.webserch.AiWebSearchClient;
+import cn.full.cloud.module.ai.framework.ai.core.webserch.baidu.AiBaiduWebSearchClient;
 import cn.full.cloud.module.ai.framework.ai.core.webserch.bocha.AiBoChaWebSearchClient;
+import cn.full.cloud.module.ai.framework.ai.core.webserch.deepseek.AiDeepSeekWebSearchClient;
+import cn.full.cloud.module.ai.framework.ai.core.webserch.keenable.AiKeenableWebSearchClient;
+import cn.full.cloud.module.ai.framework.ai.core.webserch.parallel.AiParallelWebSearchClient;
 import cn.full.cloud.module.ai.tool.function.DirectoryListToolFunction;
 import cn.full.cloud.module.ai.tool.function.UserProfileQueryToolFunction;
 import cn.full.cloud.module.ai.tool.function.WeatherQueryToolFunction;
 import cn.full.cloud.module.ai.tool.method.PersonService;
-import com.alibaba.cloud.ai.dashscope.api.DashScopeApi;
-import com.alibaba.cloud.ai.dashscope.api.DashScopeImageApi;
-import com.alibaba.cloud.ai.dashscope.embedding.text.DashScopeEmbeddingModel;
-import com.alibaba.cloud.ai.dashscope.embedding.text.DashScopeEmbeddingOptions;
-import com.alibaba.cloud.ai.dashscope.image.DashScopeImageModel;
-import com.alibaba.cloud.ai.dashscope.image.DashScopeImageOptions;
+import com.google.common.collect.ImmutableList;
 import io.micrometer.observation.ObservationRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.deepseek.DeepSeekChatModel;
 import org.springframework.ai.deepseek.DeepSeekChatOptions;
 import org.springframework.ai.deepseek.api.DeepSeekApi;
-import org.springframework.ai.document.MetadataMode;
 import org.springframework.ai.embedding.BatchingStrategy;
 import org.springframework.ai.embedding.TokenCountBatchingStrategy;
+import org.springframework.ai.model.tool.ToolCallingManager;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
-import org.springframework.ai.retry.RetryUtils;
 import org.springframework.ai.support.ToolCallbacks;
 import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import org.springframework.ai.tokenizer.TokenCountEstimator;
@@ -56,7 +54,6 @@ import org.springframework.ai.vectorstore.redis.autoconfigure.RedisVectorStorePr
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -74,6 +71,7 @@ import java.util.List;
         MilvusVectorStoreProperties.class, MilvusServiceClientProperties.class // 解析 Milvus 配置
 })
 @Slf4j
+@SuppressWarnings("removal")
 public class AiAutoConfiguration {
 
     @Bean
@@ -91,71 +89,29 @@ public class AiAutoConfiguration {
     // ========== 各种 AI Client 创建 ==========
 
     @Bean
-    @ConditionalOnMissingBean
-    @ConditionalOnProperty(value = "spring.ai.dashscope.api-key")
-    public TongYiChatModel tongYiChatModel(@Value("${spring.ai.dashscope.api-key}") String apiKey) {
-        return buildTongYiChatModel(apiKey);
+    @ConditionalOnProperty(value = "full.ai.gemini.chat.enable", havingValue = "true")
+    public GeminiChatModel geminiChatModel(YudaoAiProperties yudaoAiProperties) {
+        YudaoAiProperties.Chat properties = yudaoAiProperties.getGemini().getChat();
+        return buildGeminiChatClient(properties);
     }
 
-    @Bean
-    @ConditionalOnMissingBean
-    @ConditionalOnProperty(value = "spring.ai.dashscope.api-key")
-    public DashScopeImageModel dashScopeImageModel(@Value("${spring.ai.dashscope.api-key}") String apiKey,
-                                                   ObservationRegistry observationRegistry) {
-        return buildTongYiImagesModel(apiKey, observationRegistry);
-    }
-
-    @Bean
-    @ConditionalOnMissingBean
-    @ConditionalOnProperty(value = "spring.ai.dashscope.api-key")
-    public DashScopeEmbeddingModel dashScopeEmbeddingModel(@Value("${spring.ai.dashscope.api-key}") String apiKey,
-                                                           ObservationRegistry observationRegistry) {
-        return buildTongYiEmbeddingModel(apiKey, null, observationRegistry);
-    }
-
-    /**
-     * 创建通义千问的 ChatModel
-     *
-     * 特殊：spring-ai-alibaba-dashscope 2.0.0-M1.1 的 DashScopeChatModel 与 Spring AI 2.0.x 二进制不兼容，
-     * 对话改走百炼的 OpenAI 兼容接口，参见 {@link TongYiChatModel}；图片、向量仍使用 DashScope 原生客户端
-     */
-    public static TongYiChatModel buildTongYiChatModel(String apiKey) {
+    public GeminiChatModel buildGeminiChatClient(YudaoAiProperties.Chat properties) {
+        if (StrUtil.isEmpty(properties.getModel())) {
+            properties.setModel(GeminiChatModel.MODEL_DEFAULT);
+        }
         OpenAiChatModel openAiChatModel = OpenAiChatModel.builder()
                 .options(OpenAiChatOptions.builder()
-                        .baseUrl(TongYiChatModel.BASE_URL)
-                        .apiKey(apiKey)
-                        .model(TongYiChatModel.MODEL_DEFAULT)
-                        .temperature(0.7)
+                        .baseUrl(buildOpenAiBaseUrl(StrUtil.blankToDefault(properties.getBaseUrl(), GeminiChatModel.BASE_URL),
+                                GeminiChatModel.COMPLETE_PATH))
+                        .apiKey(properties.getApiKey())
+                        .model(properties.getModel())
+                        .temperature(properties.getTemperature())
+                        .maxTokens(properties.getMaxTokens())
+                        .topP(properties.getTopP())
                         .build())
+                .toolCallingManager(getToolCallingManager())
                 .build();
-        return new TongYiChatModel(openAiChatModel);
-    }
-
-    public static DashScopeImageModel buildTongYiImagesModel(String apiKey) {
-        return buildTongYiImagesModel(apiKey, getObservationRegistry());
-    }
-
-    private static DashScopeImageModel buildTongYiImagesModel(String apiKey, ObservationRegistry observationRegistry) {
-        DashScopeImageApi dashScopeImageApi = DashScopeImageApi.builder().apiKey(apiKey).build();
-        DashScopeImageOptions options = DashScopeImageOptions.builder()
-                .model(DashScopeImageApi.DEFAULT_IMAGE_MODEL)
-                .build();
-        return new DashScopeImageModel(dashScopeImageApi, options, RetryUtils.DEFAULT_RETRY_TEMPLATE,
-                observationRegistry);
-    }
-
-    public static DashScopeEmbeddingModel buildTongYiEmbeddingModel(String apiKey, String model) {
-        return buildTongYiEmbeddingModel(apiKey, model, getObservationRegistry());
-    }
-
-    private static DashScopeEmbeddingModel buildTongYiEmbeddingModel(String apiKey, String model,
-                                                                     ObservationRegistry observationRegistry) {
-        DashScopeApi dashScopeApi = DashScopeApi.builder().apiKey(apiKey).build();
-        DashScopeEmbeddingOptions options = DashScopeEmbeddingOptions.builder()
-                .model(StrUtil.blankToDefault(model, DashScopeApi.DEFAULT_EMBEDDING_MODEL))
-                .build();
-        return new DashScopeEmbeddingModel(dashScopeApi, MetadataMode.EMBED, options, RetryUtils.DEFAULT_RETRY_TEMPLATE,
-                observationRegistry);
+        return new GeminiChatModel(openAiChatModel);
     }
 
     @Bean
@@ -185,6 +141,7 @@ public class AiAutoConfiguration {
                         .maxTokens(properties.getMaxTokens())
                         .topP(properties.getTopP())
                         .build())
+                .toolCallingManager(getToolCallingManager())
                 .build();
         return new DouBaoChatModel(openAiChatModel);
     }
@@ -216,6 +173,7 @@ public class AiAutoConfiguration {
                         .maxTokens(properties.getMaxTokens())
                         .topP(properties.getTopP())
                         .build())
+                .toolCallingManager(getToolCallingManager())
                 .build();
         return new SiliconFlowChatModel(openAiChatModel);
     }
@@ -251,6 +209,7 @@ public class AiAutoConfiguration {
                         .maxTokens(properties.getMaxTokens())
                         .topP(properties.getTopP())
                         .build())
+                .toolCallingManager(getToolCallingManager())
                 .build();
         return new HunYuanChatModel(openAiChatModel);
     }
@@ -309,6 +268,7 @@ public class AiAutoConfiguration {
                         .maxTokens(properties.getMaxTokens())
                         .topP(properties.getTopP())
                         .build())
+                .toolCallingManager(getToolCallingManager())
                 .build();
         return new BaiChuanChatModel(deepSeekChatModel);
     }
@@ -467,6 +427,7 @@ public class AiAutoConfiguration {
                         .maxTokens(maxTokens)
                         .topP(topP)
                         .build())
+                .toolCallingManager(getToolCallingManager())
                 .build();
     }
 
@@ -490,15 +451,30 @@ public class AiAutoConfiguration {
         }
         OpenAiChatModel openAiChatModel = OpenAiChatModel.builder()
                 .options(OpenAiChatOptions.builder()
-                        .baseUrl(StrUtil.blankToDefault(properties.getBaseUrl(), GrokChatModel.BASE_URL))
+                        .baseUrl(buildOpenAiBaseUrl(StrUtil.blankToDefault(properties.getBaseUrl(), GrokChatModel.BASE_URL),
+                                GrokChatModel.COMPLETE_PATH))
                         .apiKey(properties.getApiKey())
                         .model(properties.getModel())
                         .temperature(properties.getTemperature())
                         .maxTokens(properties.getMaxTokens())
                         .topP(properties.getTopP())
                         .build())
+                .toolCallingManager(getToolCallingManager())
                 .build();
         return new GrokChatModel(openAiChatModel);
+    }
+
+    /**
+     * 获得 OpenAI 官方 SDK 的 baseUrl
+     *
+     * OpenAI 官方 SDK 的请求路径固定为 baseUrl + /chat/completions，所以由原 baseUrl + completionsPath 换算
+     *
+     * @param baseUrl         原 baseUrl
+     * @param completionsPath 原 completionsPath，以 /chat/completions 结尾
+     * @return baseUrl
+     */
+    private static String buildOpenAiBaseUrl(String baseUrl, String completionsPath) {
+        return StrUtil.removeSuffix(StrUtil.removeSuffix(baseUrl, "/") + completionsPath, "/chat/completions");
     }
 
     // ========== RAG 相关 ==========
@@ -513,8 +489,8 @@ public class AiAutoConfiguration {
         return new TokenCountBatchingStrategy();
     }
 
-    private static ObservationRegistry getObservationRegistry() {
-        return SpringUtil.getBean(ObservationRegistry.class);
+    private static ToolCallingManager getToolCallingManager() {
+        return SpringUtil.getBean(ToolCallingManager.class);
     }
 
     // ========== Web Search 相关 ==========
@@ -522,7 +498,19 @@ public class AiAutoConfiguration {
     @Bean
     @ConditionalOnProperty(value = "full.ai.web-search.enable", havingValue = "true")
     public AiWebSearchClient webSearchClient(YudaoAiProperties yudaoAiProperties) {
-        return new AiBoChaWebSearchClient(yudaoAiProperties.getWebSearch().getApiKey());
+        YudaoAiProperties.WebSearch properties = yudaoAiProperties.getWebSearch();
+        switch (properties.getPlatform()) {
+            case BOCHA:
+                return new AiBoChaWebSearchClient(properties.getApiKey());
+            case BAIDU:
+                return new AiBaiduWebSearchClient(properties.getApiKey());
+            case PARALLEL:
+                return new AiParallelWebSearchClient();
+            case KEENABLE:
+                return new AiKeenableWebSearchClient(properties.getApiKey());
+            default:
+                return new AiDeepSeekWebSearchClient(properties.getApiKey());
+        }
     }
 
     // ========== MCP & 工具相关 ==========
@@ -532,7 +520,7 @@ public class AiAutoConfiguration {
      */
     @Bean
     public List<ToolCallback> toolCallbacks(PersonService personService) {
-        return List.of(ToolCallbacks.from(personService));
+        return ImmutableList.copyOf(ToolCallbacks.from(personService));
     }
 
     @Bean

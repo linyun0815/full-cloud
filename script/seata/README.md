@@ -6,7 +6,8 @@
 
 Seata Server 的启动、配置、验证及使用限制，请阅读项目文档《分布式事务》，本文只列出材料及分支适用范围：
 
-- 微服务项目 yudao-cloud：<https://cloud.iocoder.cn/distributed-transaction/>
+- 微服务项目 full-cloud：<https://cloud.iocoder.cn/distributed-transaction/>
+- 单体项目 ruoyi-vue-pro：<https://doc.iocoder.cn/distributed-transaction/>
 
 ## 1. 材料清单
 
@@ -21,6 +22,8 @@ Seata Server 的启动、配置、验证及使用限制，请阅读项目文档�
 
 示例的包名分别在 `system-server`、`infra-server` 的 `full.info.base-package` 下，才能被 Spring、MyBatis 扫描到。不修改 `full-module-infra-api` 模块、已有的 `RpcConfiguration` 及安全配置。
 
+单体项目 ruoyi-vue-pro 的 `script/seata/` 目录使用同样的 SQL、依赖片段，以及订单、账户的 DO、Mapper、Service；差异是单体项目在同一个进程中直接调用账户 Service，没有 Feign 相关的类，依赖片段添加到全局事务入口所在的 `full-module-system/pom.xml`。
+
 ## 2. 分支适用范围
 
 目前只有 `master-jdk17` 分支提供本目录的材料；`master`、`master-jdk25` 分支请先从 `master-jdk17` 分支的 `script/seata/` 获取，同步到对应分支后，也可以直接从当前分支获取。
@@ -32,7 +35,7 @@ Seata Server 的启动、配置、验证及使用限制，请阅读项目文档�
 | Seata 坐标 | 只使用 `org.apache.seata:seata-spring-boot-starter:2.6.0`，它自带 Dynamic Datasource 4.6.0 需要的 `io.seata` 兼容类；不要引入 `spring-cloud-starter-alibaba-seata`、`io.seata:*` 坐标，也不要使用 Spring Cloud Alibaba BOM 管理的 Seata 版本 |
 | Druid | 排除 Seata 传递的 druid 1.2.25，继续使用项目 Druid starter 提供的版本 |
 | Jackson 2 | Seata 的 undo_log 序列化需要 `jackson-databind`、`jackson-datatype-jsr310`；`master-jdk25` 的 Spring Boot 4 默认使用 Jackson 3，必须添加，其它分支添加后版本不变 |
-| Feign Encoder | 仅 `master-jdk25`（OpenFeign 5.0.2）：使用 Feign 客户端的服务，启动时的 classpath 中有 `org.springframework.data.domain.Pageable`、却没有 `spring-boot-data-commons` 模块的 `DataWebProperties` 时，OpenFeign 不会创建任何 `Encoder`，启动报 `No bean found of type interface feign.codec.Encoder for xxx`（例如说 `demoSeataAccountApi`、`system-server`），此时为该服务添加 `dependencies-jdk25.xml` 中的依赖。不只是发起方 `system-server`：参与方 `infra-server` 也通过多租户组件注册了 `TenantCommonApi` 等 Feign 客户端，满足条件时同样需要添加。已经有该模块时不需要重复添加，`master`、`master-jdk17` 分支不使用 |
+| Feign Encoder | 仅 `master-jdk25`（OpenFeign 5.0.2）：使用 Feign 客户端的服务，启动时的 classpath 中有 `org.springframework.data.domain.Pageable`、却没有 `spring-boot-data-commons` 模块的 `DataWebProperties` 时，OpenFeign 不会创建任何 `Encoder`，启动报 `No bean found of type interface feign.codec.Encoder for xxx`（例如说 `demoSeataAccountApi`、`system-server`），此时为该服务添加 `dependencies-jdk25.xml` 中的依赖。不只是发起方 `system-server`：参与方 `infra-server` 也通过多租户组件注册了 `TenantCommonApi` 等 Feign 客户端，满足条件时同样需要添加。已经有该模块时不需要重复添加，单体项目及 `master`、`master-jdk17` 分支不使用 |
 | XID 传递 | 发起方使用示例的 Feign 拦截器添加 `TX_XID` 请求头；参与方使用 Seata 自带的 HTTP 拦截器绑定，不需要额外代码 |
 | 示例代码 | 只使用 Java 8 语法，使用构造方法注入，不引用 `javax`、`jakarta` 包，三个分支无需修改 |
 

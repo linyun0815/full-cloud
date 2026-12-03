@@ -10,31 +10,41 @@
   ],
   "explicit_tables": {
     "report_go_view_project": "sql/mysql/report/go-view.sql",
-    "report_ureport_file": "sql/mysql/report/ureport.sql"
+    "report_ureport_file": "sql/mysql/report/ureport.sql",
+    "report_aj_dashboard": "sql/mysql/report/ajreport.sql",
+    "report_aj_dashboard_widget": "sql/mysql/report/ajreport.sql",
+    "report_aj_data_set": "sql/mysql/report/ajreport.sql",
+    "report_aj_data_set_param": "sql/mysql/report/ajreport.sql",
+    "report_aj_data_set_transform": "sql/mysql/report/ajreport.sql",
+    "report_aj_data_source": "sql/mysql/report/ajreport.sql",
+    "report_aj_excel": "sql/mysql/report/ajreport.sql",
+    "report_aj_report": "sql/mysql/report/ajreport.sql",
+    "report_aj_share": "sql/mysql/report/ajreport.sql"
   },
   "modules": {
     "system": {
       "source": "full-module-system",
       "files": [
-        "sql/mysql/ruoyi-vue-pro.sql"
+        "sql/mysql/system.sql"
       ]
     },
     "infra": {
       "source": "full-module-infra",
       "files": [
-        "sql/mysql/ruoyi-vue-pro.sql"
+        "sql/mysql/system.sql"
       ]
     },
     "report": {
       "source": "full-module-report",
       "files": [
-        "sql/mysql/report/ureport.sql"
+        "sql/mysql/report/ureport.sql",
+        "sql/mysql/report/ajreport.sql"
       ]
     },
     "ai": {
       "source": "full-module-ai",
       "files": [
-        "sql/mysql/ai/ai-2026-11-25.sql"
+        "sql/mysql/ai/ai-2026-12-03.sql"
       ]
     },
     "bpm": {
@@ -76,7 +86,7 @@
     "iot": {
       "source": "full-module-iot",
       "files": [
-        "sql/mysql/iot/iot-2026-11-25.sql"
+        "sql/mysql/iot/iot-2026-12-03.sql"
       ]
     },
     "mall": {
@@ -129,11 +139,14 @@
     }
   },
   "files": {
-    "sql/mysql/ai/ai-2026-11-25.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
-      "schema_fingerprint": "fd18506c05863ad574b09f5192196aef680fa1aa05f39ddcdc167207c4b33097",
+    "sql/mysql/ai/ai-2026-12-03.sql": {
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
+      "schema_fingerprint": "93fb8c86cc8fe15739c1e0550d3bc21436cd5dd3d3e1e057eb33e41c1bb8ac67",
       "tables": {
+        "ai_agent": "362abc9fb7d44820f9cf002e0c81133253f14536a3986b333da943a62f9b1350",
+        "ai_agent_memory": "cd52612b08cbb38b751244b7c0ffcdf6f19dcf5638e620dc71e123411bd384c8",
         "ai_api_key": "35cb4db3f66a8ce0e20d0654ea5b1707da7c6ac1128110c3b9e96d979930d1ef",
+        "ai_asr": "45576088bb9de5e2848f91f177691f66e582593a5ae4de1dcb300d91965c4f37",
         "ai_chat_conversation": "26014dcd631d7ae903fa8f0ac1916e862f2c83abae8e1e7d9c263c13d102ab56",
         "ai_chat_message": "70807c064c79864ee2a4317419b204d8fc4a5a8f7073a27ab9c6d7ba1a5d38d2",
         "ai_chat_role": "53cedfadc58ab80cd304a105ddd1b929f6d0a64dc8973e2005fd7b165d235cbc",
@@ -149,28 +162,35 @@
         "ai_drama_storyboard": "b50c89222eb6bb416f834bce77332b95843598d1778df141985dfdd38e26ea35",
         "ai_drama_video_submission": "0929ad2c2bb368a0c390a08eced49ec51e893c6e50426e9669c30b69f63bad95",
         "ai_drama_visual_asset": "0e2fe23f87fbbbbb1be2ff5b9b89b19bb392cb32a61b1b1eeaefdcda90a6d47e",
-        "ai_image": "c1a2c2b44afc0a064280f89563b7be8858a47882e20d07bdc9f63c42a424cba7",
-        "ai_knowledge": "0f2334c01698429e9d6eca80350098c53540c4f8e6d939af6ecc88113d1c1188",
-        "ai_knowledge_document": "78f9dfeb3ca128daa2ca34547b4daf3eb661c5f4695fa5dbf45b2a35d910abf6",
+        "ai_image": "53f495ab72726cf6d94e30200b3e0aa9a910207e13c99c35e6eb2b9934693125",
+        "ai_knowledge": "b0bdb5acb05fbc71dd4bdb75826e8483d9ba5554e7d96a2fce7a96b27bef2e77",
+        "ai_knowledge_chunk": "f8f777b83c3dc0343e3af47d8a93a88a7df7af1f8877d035105ca66a9c9ec1b7",
+        "ai_knowledge_document": "50d10cfbfba090ba50a8ed176af618a7ef2ce988649a962bf5d5ce3131b8055c",
+        "ai_knowledge_document_image": "71795d73fff4bdf85be72e2fd90933de6635b527eca69cffb4b6c065f17f0589",
         "ai_knowledge_segment": "5b68417cec12130274819be80c36cb7c610ffa43707b4dce721df1f06eaf9cc3",
+        "ai_mcp": "a7b6b4b78e3d73cd6cedf3e1b739b726306f34ae846f8fa073746610683ec158",
         "ai_mind_map": "3d770c391aae1d1c04db1f20366c130604c9f0ae42e64592bfccd89b8d55c4d4",
-        "ai_model": "6f58d956d662fc4250a1e3b36f9689441776c99d93a1c914de30eccb3fd73785",
-        "ai_music": "2b28b8604b8a29b9b9233f8ef07e374ca5fbc50d0c410a67db7e05d13513b489",
+        "ai_model": "245003d01f60058bcd2d1b733fa1504d49b5fdd47b08446d7adeb25959ec9c2f",
+        "ai_model_provider": "1f570921cf6b2c48dadcd92a0a80a4ff68b9067fe417be44e56c3e88500cd701",
+        "ai_music": "1dd44f1f116edfb116e4c22a149c95271f67c5b148a310e88b6ed248b8936959",
+        "ai_ocr": "1164868763c4e4246f09980f6bf68abe2339824faab8ff645141e4da2445b2e7",
         "ai_ppt": "d3121f8a7f4eec3b629ec33cbcf34b11014de02062e39075a05434b6976c1ce1",
-        "ai_request_log": "24e9e064f404f027253779c0fdd229f923938ce5a88311d13e15e07d8fdb0516",
-        "ai_skill": "9509dbaa2746c9b15a99d23b3365ae96fd842acc3b5d3cc7d6f05a3fc19fda03",
-        "ai_skill_file": "9d04d8d5e9a9e855bf7c1d49f2d72642424169c83e87a27514a37830b8fe9be3",
-        "ai_speech": "c591f39749b0b59dd370963599688c33e474f275e66121df94b9853b809da681",
+        "ai_request_log": "777d3dc584f78ec3cb54865832f9862c651c6df1273ba9eff0e6d37cfac9efe7",
+        "ai_session": "631cdec808825ee21fbe857aa466426abb0d62c6faf968670dc8ea5ba81de156",
+        "ai_session_message": "3d7e3f1a31b18e246cceebd473ff1fd6f1cf10c92063cb8245eadd564a3f5bcd",
+        "ai_skill": "eee64d3172e1f3232f051c0949bb4b09677b51a968d6f9f75ecc75e90b9cec4e",
+        "ai_skill_file": "710b92050c80df8b88f579cae4d3e4216597b9b5eb16901031ef07a16bd5b792",
+        "ai_speech": "a5cd4d9630d69b19a6d662badb1ede1da424c360b56ac58605508dd4830586e8",
         "ai_tool": "ae08769f62e4b800102663454e0521d17814a12aed1e400913a5577f96cd0cb7",
-        "ai_video": "ae68150e61907115bc916bab7238d5bf73e3fcc90283c570fd3eb9fe9edfb1d0",
+        "ai_video": "ca657476e71c95462474a72878c188b49e308e4420ae216f087e83ffa09cc547",
         "ai_workflow": "5e517f1ac456a72f1cf408a16755e269acb0c2bf0d8ecee4c348f87daabbf088",
-        "ai_write": "45b32eaecdd58255b633dd281c678e17c10147d08ae0444dece943c7e47bfb31"
+        "ai_write": "1e8a371f96cb5dab0681cd1062d6e70629d5d527dff3fa4eec754c37b07b7929"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
-    "sql/mysql/iot/iot-2026-11-25.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
-      "schema_fingerprint": "0e593db1bcc24522e4005f8108f73403fb354ccfe0d53ad3a59e392fb2e6a65f",
+    "sql/mysql/iot/iot-2026-12-03.sql": {
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
+      "schema_fingerprint": "2592d72dbcf1f77073bcc5c83fd2b28a173beab514d31c839b946caabe9cc94a",
       "tables": {
         "iot_alert_config": "88e856c5f9d38ed825539f47125f146450c5135f1adbd5107331196555518816",
         "iot_alert_record": "b73d580670d050de790cca12ded98d236711050c8890ceaf53669ac19123900c",
@@ -180,7 +200,11 @@
         "iot_device_group": "32a6e9b048f643c204b51e03ccca07c1e6ec93654b23f09c4bc80c9a100e008e",
         "iot_device_modbus_config": "7edd0eb765fb36dcc5f8ac33c1a16233d6a91a9bcd4bfea12d7c0f043a7bed57",
         "iot_device_modbus_point": "467d2e9bf56e5600f281d65831dc9c195e2b8467fa160a8f9078f99d6b5f7c30",
+        "iot_device_opc_ua_config": "b5a2f7eaed82037cfdf84a7976b760db91a9e76d79fcb92688e0978f0eb42bf3",
+        "iot_device_opc_ua_point": "d9c00c3f98ce47daaaadf2657c26811ae96261bece8f25140b061a7b6c8b0d09",
         "iot_device_shadow": "1a1c339961acdff39d6e084dd9d2c0ff79c6d40b05849520008c9cb9e4c14b7e",
+        "iot_opc_ua_server_config": "dc1358bf22fbd8c7fc262556214b8bf50b2cad1ea3730a19ec7ccdd46db0ec03",
+        "iot_opc_ua_server_node": "6400b8aaa6f91128d3994be5396af255de7fe5953d708fe001741a2dd1b8d0b4",
         "iot_ota_firmware": "8fd7a2665a677db86730697450ec7aa5766bb4dd4de2072fad88169e67de1610",
         "iot_ota_task": "559bc8282d3da9fd8de165f1bcd7c30ca5487be63eac142019999648ccb4e5a4",
         "iot_ota_task_record": "2e06d13bdf471c96fd0715e381d7208e3ef25f066dcbd2f9dbba5407aeb4accd",
@@ -190,10 +214,10 @@
         "iot_scene_rule": "2bbf7079c0234a9d9c54441ee784141e1ba88cfb111d2e1d1bd18a1d5d0df452",
         "iot_thing_model": "dcaca923c07e4c537a82bc8fafae3f3733a55c9ddd2e1568bd06731be09ec9ca"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/member/member-2026-11-25.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "b866df83c4b9cfaee726db784d63a2333769c80d0bbb2f5386dbeb73bdb9c75f",
       "tables": {
         "member_address": "7a0475137c60efe721200430251300ee381112d9d744e4a147d0577606e32a3b",
@@ -208,10 +232,10 @@
         "member_tag": "80ce69b2b4e3a1dbfd6cf7f02d67c0cd2eb42ca25dba089b6764d14fb305a464",
         "member_user": "9f6957c0f583f23ff423f92a97bc85ae01330784b61e8e05aabc10998c5e7f16"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/bpm/bpm-2026-04-18.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "9386efa949b7245568198fe5cca71ead5c4881d51673e4af4de5674a7ed94179",
       "tables": {
         "bpm_category": "186f607a3c9fab6228e2bf4992351bbcb58d7e2c40e2c56b888467df1110f4d7",
@@ -223,10 +247,10 @@
         "bpm_process_listener": "b92a5c5acfb887eba2ce4e56e99905b5146e12541cd94cdd0879dc0299084fb2",
         "bpm_user_group": "474ed6bc9038460bff42bf65281b2bca11a1bbb25d67a6119ac46d2c7c31ae35"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/crm/crm2026-11-25.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "e31d3a9f94f8adcc192a45d76b4763e2c8880d824e7605a95725d400a1ba918b",
       "tables": {
         "crm_business": "cb79d8b8844e48611d26bc83166e5f4f7a641bb1f16171464b2a0f9d35558378",
@@ -251,10 +275,10 @@
         "crm_receivable": "177240f7d7a686453234db8022e9c50ea3844f1d60dfcc01bdad101ddf1104a6",
         "crm_receivable_plan": "b723b90aa16c2563c8e82156eac32bd24ec3b69906891c6253833abdb1a5faca"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/erp/erp-2026-04-18.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "22914b8d829e7604959585b13abcc618137028b2d6c540dc8672b4452eeb4567",
       "tables": {
         "erp_account": "9a98e5f75b07ca0828844551b49d9ec1d143fccaf1378aeaacf87958958bf4ca",
@@ -291,10 +315,10 @@
         "erp_supplier": "2c6139a87e0fdb87764c624ccb88b5a491e05e7044a84369eae5d0adfb45080f",
         "erp_warehouse": "9d6c656e563f0aef884d0dc55e1b0221d5dae1f858f60d6bee01aff2feb44d52"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/fms/fms-2026-09-26.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "fa04e1bf42d169b75042bbd2fdeb1f697ab7cad016d06e0f67f04d6cf6bec38a",
       "tables": {
         "fms_account_set": "67dba59f3ada12dcc93a8553a6b31713e89722025248d1c9fe689267d1e6682e",
@@ -328,10 +352,10 @@
         "fms_voucher_template_category": "c8b1268a13b3aa6a774e2a68c319dba63b902cab81467ed7cda6f636c0057a82",
         "fms_voucher_word": "b2bd3ff31a81f126bf96696e47e60d1b8ab0ff1b12d38a2af7ccceac95db8d79"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/hrm/hrm-2026-11-25.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "285884b60a72e9e55dd1a72d74644322c1f3c0c5d40d646572bb925e1f292118",
       "tables": {
         "hrm_attendance_clock": "90823411a6fae3876864821c721fcdf51f757ee1a154d56d2660980abe68a7ae",
@@ -385,10 +409,10 @@
         "hrm_salary_slip_template": "8ccf8ec51e21d0991d4343a02510f07db4a9501e79e13d82d4212f0e50e1cda6",
         "hrm_salary_tax_rule": "b0a1df29d7e24cb39f612fd1b0f9f6bf5a9d25ca1e5dfadc8a2a7794faedf624"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/im/im-2026-06-20.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "a88f8d612537b67e8b08f656826fa8b21a29ed5502d87245573eba67075eb55e",
       "tables": {
         "im_channel": "187f1e3bb06f3b4b86ee910ecb03591f497464902ebd1368ec1c6340fda260ae",
@@ -409,10 +433,10 @@
         "im_rtc_participant": "0ed904c216f40025e7f557ff30f19c89abffb6da91cdfee90b3ab757cb6a6f37",
         "im_sensitive_word": "1d633c052c4168f16d0087256118a0b5a68e96fd0a9634646ee41dbbed36c53c"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/mall/mall-2026-11-25.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "f748bd0c9c1eb0b163318ca45ff37949433c33fa1c920c9748f52bb1a6ebd782",
       "tables": {
         "product_brand": "80f94cb5e4398c5a634a2bd5a772da8b55da9765feb0bc8e1b3ed9afcdde6737",
@@ -465,10 +489,10 @@
         "trade_order_log": "502725cc9feab2e3497efbb84f5c0f64ee0ad2d4111abd8c55200adc7a63aab0",
         "trade_statistics": "6443d0f664657f3dbbeb298f35205294cbfb6a3e47369911174091bc1cfdc195"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/mes/mes-206-09-26.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "6f939a3ec58ac3729273e399ec55cd97253998706d82f8d2b70f57fd19395af0",
       "tables": {
         "mes_cal_holiday": "a229f518f79e6fdb238e718893a7c8eb789abb0b31c6232957d03c09a6fe298a",
@@ -605,10 +629,10 @@
         "mes_wm_warehouse_area": "9b4c442cae1f81e5660cbf98b4c83d9f3f23f5fc7b720141bc69ac10586b1b34",
         "mes_wm_warehouse_location": "cb8a6825335bef80a8c923d8a013c64731bd97ff559d09bde6ed99f5a1300ff1"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/mp/mp-2026-11-25.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "53211babe881a74deee11a7afe8a587c7e66f27a4507fa18cc57cfe005df76b9",
       "tables": {
         "mp_account": "48cfc72e4a6f50c25755d600a7c52d07fd6169ec7e926003e13a98bfd949ed1c",
@@ -620,10 +644,10 @@
         "mp_tag": "97bdb671719aa30e16ca97e52c121386f6a8aa6975b27b053ff4abcc58ec795e",
         "mp_user": "b62f9e2d8bc34bcfc2e5829a2acb6e13c3f244d3d23ab94998c0d32b7174147e"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/oa/oa-2026-10-21.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "fedf94a84ec3575c83946be0a9307b4e1e6f8e87e16f25c902cb3cf1dba932c4",
       "tables": {
         "oa_announcement": "5f90d5f791b4891629450afb85c5badc8c3dfa62b397e4ebf5f39ff8c62e02d8",
@@ -675,10 +699,10 @@
         "oa_vote_record": "19e7aa14e0948f855ae5a34a96f1211d49a3b0955b134a93cab34c16d9ae058b",
         "oa_work_report": "adc895cb6a5476a1a62dd8b3c5e5a433c112b80f73dc47d1d8b34a35ea330e54"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/pay/pay-2026-04-18.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "6253dae9ee80d62f000e77bea9e5971a586dd4d53a94aa30556b82cf1f0c1cab",
       "tables": {
         "pay_app": "18c763a42723d6f2cd8ea0d05c94c22c96d4aaa23d8bf6684f73d1a222b238e2",
@@ -696,10 +720,10 @@
         "pay_wallet_recharge_package": "e5adeef64a2fccdd6d4950a4be69874e17252f471b1f1fee4723d8f303d76bf0",
         "pay_wallet_transaction": "e99d5894c23485d35b82766dd3a15988fff14d53aa942ab00609755059fe9edc"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/pms/pms2026-09-03.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "a612117916e01b9288ad897a95df369f1f2c79a23a5098665052c1e2f0a49310",
       "tables": {
         "pms_iteration": "d636321421bbfbbf78f6bbf9dd760beab2bbf8f4dcb891f0ac0301489c37430e",
@@ -736,19 +760,19 @@
         "pms_work_item_user_sort": "ad81a0ad2d013ef072f500038c47495d56fbff5d5c7f91776a62f51a49545ae3",
         "pms_work_item_work_log": "86fbe1832860b0bc8e409d198faf688a3389910e1c916a92cb9aa84a3ed5f70f"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/report/ureport.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "b4f4271c5c453f61e7ac749d0c39d040f02dd0f34e4d7afaea46eddec420bd34",
       "tables": {
         "report_ureport_file": "1b4175ca58745c9c248ac9f33954d0b7778ef7914532e412a376af0a22bfc8f5"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
-    "sql/mysql/ruoyi-vue-pro.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
-      "schema_fingerprint": "ad8b09757d9d18b74b04aee50f32c81f21d9f51edf8a2e18ac85a7e7e372524d",
+    "sql/mysql/system.sql": {
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
+      "schema_fingerprint": "3f48d497694f68e5e8fbc3229b09d607e303c0861849bb7813399b56a45de8fe",
       "tables": {
         "infra_api_access_log": "b00f4c774ed7dc079769f1e739ba297b25591ce2472e5c495f68e6c5aeabdaf3",
         "infra_api_error_log": "5de364f0f7efb634de57b22844a47ecaac97cbaf5e30e140caaaa3cfc34aee97",
@@ -765,7 +789,7 @@
         "system_dict_data": "137e81298e68da62e9428764d0d029ec057925a5891852ff77f9bc66b7232498",
         "system_dict_type": "cf18917e34728767b6ee215a6be81d1584cdadf7dbb3b2e86e66235f3110a877",
         "system_login_log": "d36a70e5ee15f380bffab7dbd8c0ea7e5d7f1b46d8ef8523cf80848e0d07b45b",
-        "system_mail_account": "8fe5e1264a78d598ef9e84cc1d3b145cdb67da09e7bd2cc85d7a7542a637b354",
+        "system_mail_account": "53c24b2363b657818be0f05c42fbca98061edec6903011ac81eeb03581d93dfe",
         "system_mail_log": "bc2794817610e27193cadb510606ef2599df5090b6e30742e6eaf8f6194f31cb",
         "system_mail_template": "f1bbbdec5c05bff96d62f0b39fc1762830910ada3d57f6755f193d6ccf8306a5",
         "system_menu": "b97bd26c96bc13286ae98de8cd49e5a4d0f69c446cf7ae50262fb2c25283e533",
@@ -794,10 +818,10 @@
         "system_user_role": "b9bd7191db188d51618f8616c77af2b01f487e5f47f110421196e6658b2120c2",
         "system_users": "951b7c5ce903cbe9e381a70239ec50cb7e7d0e5690f96ead4b6f30720904f58e"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
     },
     "sql/mysql/wms/wms-2026-05-15.sql": {
-      "last_synced_version": "2026.10-jdk25-SNAPSHOT",
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
       "schema_fingerprint": "6ddc18b02772e1e51f6f92f900a2fe9fe447834d8cd79256b52d0821b89481e2",
       "tables": {
         "wms_check_order": "f17c8c57a0638124602c1a07da5a00c8a4b053d4979110bce2744b7d03cc5a34",
@@ -817,8 +841,24 @@
         "wms_shipment_order_detail": "3b1fc35c643e7b96faad4eea905c7d832ea4b9ccc74da91c05180b1d518439f4",
         "wms_warehouse": "dddf5922aa94c247f996f35f026954e15ad49c4d5d7cf5a4fd6085a43b857e89"
       },
-      "updated_at": "2026-11-25T11:32:39+08:00"
+      "updated_at": "2026-12-03T12:16:06+08:00"
+    },
+    "sql/mysql/report/ajreport.sql": {
+      "last_synced_version": "2026.11-jdk25-SNAPSHOT",
+      "schema_fingerprint": "b136f2e2ac73c08fa4c1e3bd80de4b43e9a7c3687fdb622a266a1f9b31528e3b",
+      "tables": {
+        "report_aj_dashboard": "2e6a15f3a7398ddc7714e61c10bed975be11a193faab11458b2d6ea8ba9e9225",
+        "report_aj_dashboard_widget": "babf06bd3eb38472eb48de182399a077647f07c5827b6e11599bf5b304749392",
+        "report_aj_data_set": "f595e657121df3d59dfc2a83ccdac172c964393ddd231ee265596a1edd8842a1",
+        "report_aj_data_set_param": "961febde64f106ed7c9d3123292dfb0b9c5a114d9a1b56c77246cbac815e06ca",
+        "report_aj_data_set_transform": "e7a1118bcb4f65a2737547733cac0256cb2ed54366d5f625ec8a18d1bf9fbd1e",
+        "report_aj_data_source": "f19a787d507db320fa5f21f385d13e8a1bf78aefa11f9a83c6d02810f3595f26",
+        "report_aj_excel": "b0f4db7f6740eb7b83b327a7707253b3457f896add12a7add83161d5833ba73c",
+        "report_aj_report": "30f0aa09edf0d4b1fd507ab35c786f5be9e42582f34bc0d80448aa9d418541e1",
+        "report_aj_share": "58703f0c02f377b0320597d3ff8e80e0b9979de464b65227221b4cae223827d2"
+      },
+      "updated_at": "2026-12-03T12:16:06+08:00"
     }
   },
-  "last_synced_version": "2026.10-jdk25-SNAPSHOT"
+  "last_synced_version": "2026.11-jdk25-SNAPSHOT"
 }

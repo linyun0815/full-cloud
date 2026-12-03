@@ -3,10 +3,10 @@ package cn.full.cloud.module.report.controller.admin.goview;
 import cn.full.cloud.framework.common.pojo.CommonResult;
 import cn.full.cloud.framework.common.pojo.PageParam;
 import cn.full.cloud.framework.common.pojo.PageResult;
+import cn.full.cloud.framework.common.util.object.BeanUtils;
 import cn.full.cloud.module.report.controller.admin.goview.vo.project.GoViewProjectCreateReqVO;
 import cn.full.cloud.module.report.controller.admin.goview.vo.project.GoViewProjectRespVO;
 import cn.full.cloud.module.report.controller.admin.goview.vo.project.GoViewProjectUpdateReqVO;
-import cn.full.cloud.module.report.convert.goview.GoViewProjectConvert;
 import cn.full.cloud.module.report.dal.dataobject.goview.GoViewProjectDO;
 import cn.full.cloud.module.report.service.goview.GoViewProjectService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -61,7 +61,7 @@ public class GoViewProjectController {
     @PreAuthorize("@ss.hasPermission('report:go-view-project:query')")
     public CommonResult<GoViewProjectRespVO> getProject(@RequestParam("id") Long id) {
         GoViewProjectDO project = goViewProjectService.getProject(id);
-        return success(GoViewProjectConvert.INSTANCE.convert(project));
+        return success(BeanUtils.toBean(project, GoViewProjectRespVO.class));
     }
 
     @GetMapping("/my-page")
@@ -70,7 +70,7 @@ public class GoViewProjectController {
     public CommonResult<PageResult<GoViewProjectRespVO>> getMyProjectPage(@Valid PageParam pageVO) {
         PageResult<GoViewProjectDO> pageResult = goViewProjectService.getMyProjectPage(
                 pageVO, getLoginUserId());
-        return success(GoViewProjectConvert.INSTANCE.convertPage(pageResult));
+        return success(BeanUtils.toBean(pageResult, GoViewProjectRespVO.class));
     }
 
 }
