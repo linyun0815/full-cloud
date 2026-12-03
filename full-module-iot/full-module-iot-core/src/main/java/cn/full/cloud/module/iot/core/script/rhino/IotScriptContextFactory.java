@@ -22,7 +22,7 @@ final class IotScriptContextFactory extends ContextFactory {
     @Override
     protected Context makeContext() {
         Context cx = super.makeContext();
-        cx.setOptimizationLevel(-1); // 解释模式：指令观察器只在解释模式下生效
+        cx.setInterpretedMode(true); // 解释模式：指令观察器只在解释模式下生效
         cx.setLanguageVersion(Context.VERSION_1_8);
         cx.setInstructionObserverThreshold(INSTRUCTION_THRESHOLD);
         cx.setMaximumInterpreterStackDepth(MAX_STACK_DEPTH); // 超出 → EvaluatorException「Exceeded maximum stack depth」

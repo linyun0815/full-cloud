@@ -248,8 +248,8 @@ public final class IotScriptUtils {
             }
             if (IotDeviceMessageMethodEnum.EVENT_POST.getMethod().equals(method)) {
                 JsonNode identifier = params.get("identifier");
-                if (identifier == null || !identifier.isTextual() || StrUtil.isEmpty(identifier.textValue())
-                        || identifier.textValue().length() > MAX_IDENTIFIER_LENGTH) {
+                if (identifier == null || !identifier.isString() || StrUtil.isEmpty(identifier.stringValue())
+                        || identifier.stringValue().length() > MAX_IDENTIFIER_LENGTH) {
                     throw IotScriptException.outputInvalid(name + ".params.identifier 必须是 1~" + MAX_IDENTIFIER_LENGTH + " 个字符");
                 }
             }
@@ -278,10 +278,10 @@ public final class IotScriptUtils {
         if (value == null) {
             return null;
         }
-        if (!value.isTextual()) {
+        if (!value.isString()) {
             throw IotScriptException.outputInvalid(name + "." + field + " 必须是字符串");
         }
-        return value.textValue();
+        return value.stringValue();
     }
 
     private static void validateFieldSize(JsonNode value, String name) throws IotScriptException {

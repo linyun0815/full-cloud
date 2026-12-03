@@ -140,7 +140,7 @@ final class IotScriptRuntime {
             scope.setPrototype(sealedStandard);
             scope.setParentScope(null);
             // 3. 用户源码顶层在这个作用域中执行（每次都执行），定义 decode / encode
-            user.exec(cx, scope);
+            user.exec(cx, scope, scope);
             Object fn = ScriptableObject.getProperty(scope, function);
             if (!(fn instanceof Function)) {
                 return null; // 没有定义这个方向的函数：等同于返回 null

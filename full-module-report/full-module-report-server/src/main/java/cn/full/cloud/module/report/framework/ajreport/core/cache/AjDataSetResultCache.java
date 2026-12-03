@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -50,7 +51,7 @@ public class AjDataSetResultCache {
                 .maximumWeight(this.properties.getMaxTotalRows())
                 .weigher((String key, Entry entry) -> entry.rows.size() + 1)
                 // 各条按自己的时长过期（见 get），这里按上限兜底清理
-                .expireAfterWrite(Math.max(this.properties.getMaxTtlSeconds(), 1), TimeUnit.SECONDS)
+                .expireAfterWrite(Duration.ofSeconds(Math.max(this.properties.getMaxTtlSeconds(), 1)))
                 .build();
     }
 

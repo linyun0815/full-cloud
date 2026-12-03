@@ -114,9 +114,9 @@ public class IotRabbitMQMessageBus implements IotMessageBus {
         }
 
         // 3.1 NACK
-        if (!confirm.isAck()) {
+        if (!confirm.ack()) {
             throw new ConfirmException(String.format("RabbitMQ 拒绝消息（nack），topic(%s) reason(%s)",
-                    topic, confirm.getReason()), null);
+                    topic, confirm.reason()), null);
         }
         // 3.2 ACK 但被退回：没有队列接收
         ReturnedMessage returned = correlationData.getReturned();

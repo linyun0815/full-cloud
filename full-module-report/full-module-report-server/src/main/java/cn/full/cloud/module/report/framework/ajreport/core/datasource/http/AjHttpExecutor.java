@@ -56,7 +56,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.converter.ByteArrayHttpMessageConverter;
 import org.springframework.http.converter.StringHttpMessageConverter;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.stereotype.Component;
 import org.springframework.util.PropertyPlaceholderHelper;
 import org.springframework.web.client.DefaultResponseErrorHandler;
@@ -254,7 +254,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
         //    不用宿主 RestTemplate 的默认转换器：它还带 YAML 等转换器，会多读 application/yaml 等响应。
         //    超时、连接池都由 client 提供，工厂不再设置；错误处理同源用默认的 DefaultResponseErrorHandler
         this.restTemplate = new RestTemplate(Arrays.asList(
-                new StringHttpMessageConverter(StandardCharsets.UTF_8), new MappingJackson2HttpMessageConverter()));
+                new StringHttpMessageConverter(StandardCharsets.UTF_8), new JacksonJsonHttpMessageConverter()));
         this.restTemplate.setRequestFactory(new HttpComponentsClientHttpRequestFactory(client));
         // 4. 携带凭据的请求：同一个客户端，按请求关闭重定向（HttpClient 5 跨主机重定向只去掉 Authorization 等标准请求头，
         //    自定义的令牌请求头、鉴权请求的密钥仍会转发）；3xx 不当作成功响应，按错误处理。
@@ -267,7 +267,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
             return context;
         });
         this.noRedirectRestTemplate = new RestTemplate(Arrays.asList(new ByteArrayHttpMessageConverter(),
-                new StringHttpMessageConverter(StandardCharsets.UTF_8), new MappingJackson2HttpMessageConverter()));
+                new StringHttpMessageConverter(StandardCharsets.UTF_8), new JacksonJsonHttpMessageConverter()));
         this.noRedirectRestTemplate.setRequestFactory(noRedirectFactory);
         this.noRedirectRestTemplate.setErrorHandler(new DefaultResponseErrorHandler() {
 

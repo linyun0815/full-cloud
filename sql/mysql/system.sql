@@ -9166,3 +9166,128 @@ INSERT INTO `system_role_menu` (`id`, `role_id`, `menu_id`, `creator`, `create_t
 (910, 1, 3590, '1', '2026-12-03 17:00:00', '1', '2026-12-03 17:00:00', b'0', 1),
 (911, 1, 3591, '1', '2026-12-03 17:00:00', '1', '2026-12-03 17:00:00', b'0', 1),
 (912, 1, 3592, '1', '2026-12-03 17:00:00', '1', '2026-12-03 17:00:00', b'0', 1);
+
+-- =====================================================================
+-- UReport2 报表菜单（原先由 sql/mysql/report/ureport.sql 维护，现统一归入本文件）
+-- 说明：模板表 report_ureport_file 的建表语句仍保留在 sql/mysql/report/ureport.sql。
+--       以下菜单语句可重复执行；新项目不会自动给任何角色分配菜单。
+-- =====================================================================
+
+START TRANSACTION;
+
+-- ----------------------------
+-- 菜单：报表管理 -> UReport2 报表（查看权限）
+-- 父菜单按「报表管理」的路由地址 /report 查找，不依赖菜单编号；找不到父菜单时不插入
+-- 已存在 UReport2 报表菜单（包括旧版本脚本的设计权限菜单）时不插入
+-- ----------------------------
+INSERT INTO `system_menu` (`name`, `permission`, `type`, `sort`, `parent_id`, `path`, `icon`, `component`, `component_name`, `status`, `visible`, `keep_alive`, `always_show`, `creator`, `create_time`, `updater`, `update_time`, `deleted`)
+SELECT 'UReport2 报表', 'report:ureport:query', 2, 3, p.`id`, 'ureport', 'ep:document', 'report/ureport/index', 'UReport', 0, b'1', b'1', b'1', '1', NOW(), '1', NOW(), b'0'
+FROM (
+    SELECT `id` FROM `system_menu`
+    WHERE `path` = '/report' AND `parent_id` = 0 AND `deleted` = b'0'
+    ORDER BY `id` LIMIT 1
+) p
+WHERE NOT EXISTS (
+    SELECT 1 FROM (
+        SELECT `id` FROM `system_menu`
+        WHERE `type` = 2 AND `component` = 'report/ureport/index'
+          AND `permission` IN ('report:ureport:query', 'report:ureport:design') AND `deleted` = b'0'
+        LIMIT 1
+    ) m
+);
+
+SET @ureport_menu_id := (
+    SELECT `id` FROM `system_menu`
+    WHERE `type` = 2 AND `component` = 'report/ureport/index'
+      AND `permission` IN ('report:ureport:query', 'report:ureport:design') AND `deleted` = b'0'
+    ORDER BY `id` LIMIT 1
+);
+-- 是否为旧版本脚本的菜单（设计权限），需要升级
+SET @ureport_upgrade := (
+    SELECT COUNT(1) FROM `system_menu`
+    WHERE `id` = @ureport_menu_id AND `permission` = 'report:ureport:design'
+);
+
+-- ----------------------------
+-- 按钮：UReport2 报表 -> 报表设计（设计权限）
+-- ----------------------------
+INSERT INTO `system_menu` (`name`, `permission`, `type`, `sort`, `parent_id`, `path`, `icon`, `component`, `component_name`, `status`, `visible`, `keep_alive`, `always_show`, `creator`, `create_time`, `updater`, `update_time`, `deleted`)
+SELECT '报表设计', 'report:ureport:design', 3, 1, @ureport_menu_id, '', '', '', NULL, 0, b'1', b'1', b'1', '1', NOW(), '1', NOW(), b'0'
+FROM DUAL
+WHERE @ureport_menu_id IS NOT NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM (
+        SELECT `id` FROM `system_menu`
+        WHERE `parent_id` = @ureport_menu_id AND `type` = 3
+          AND `permission` = 'report:ureport:design' AND `deleted` = b'0'
+        LIMIT 1
+    ) m
+);
+
+SET @ureport_design_menu_id := (
+    SELECT `id` FROM `system_menu`
+    WHERE `parent_id` = @ureport_menu_id AND `type` = 3
+      AND `permission` = 'report:ureport:design' AND `deleted` = b'0'
+    ORDER BY `id` LIMIT 1
+);
+
+-- ----------------------------
+-- 升级：只处理旧版本脚本的设计权限菜单；升级完成后，菜单变为查看权限，重复执行时不再处理
+-- ----------------------------
+-- ① 角色：已分配 [UReport2 报表] 菜单的角色，同时分配 [报表设计] 按钮，保留原来的设计权限
+INSERT INTO `system_role_menu` (`role_id`, `menu_id`, `creator`, `create_time`, `updater`, `update_time`, `deleted`, `tenant_id`)
+SELECT r.`role_id`, @ureport_design_menu_id, '1', NOW(), '1', NOW(), b'0', r.`tenant_id`
+FROM (
+    SELECT DISTINCT rm.`role_id`, rm.`tenant_id` FROM `system_role_menu` rm
+    WHERE rm.`menu_id` = @ureport_menu_id AND rm.`deleted` = b'0'
+      AND NOT EXISTS (
+          SELECT 1 FROM `system_role_menu` d
+          WHERE d.`role_id` = rm.`role_id` AND d.`menu_id` = @ureport_design_menu_id AND d.`deleted` = b'0'
+      )
+) r
+WHERE @ureport_upgrade = 1 AND @ureport_design_menu_id IS NOT NULL;
+
+-- ② 租户套餐：包含 [UReport2 报表] 菜单的套餐，同时包含 [报表设计] 按钮。否则修改套餐时，租户管理员会失去该按钮
+UPDATE `system_tenant_package`
+SET `menu_ids` = JSON_ARRAY_APPEND(`menu_ids`, '$', @ureport_design_menu_id)
+WHERE @ureport_upgrade = 1 AND @ureport_design_menu_id IS NOT NULL AND `deleted` = b'0'
+  AND JSON_VALID(`menu_ids`)
+  AND JSON_CONTAINS(`menu_ids`, CAST(@ureport_menu_id AS JSON))
+  AND NOT JSON_CONTAINS(`menu_ids`, CAST(@ureport_design_menu_id AS JSON));
+
+-- ③ 菜单：改为查看权限
+UPDATE `system_menu`
+SET `permission` = 'report:ureport:query', `updater` = '1', `update_time` = NOW()
+WHERE @ureport_upgrade = 1 AND @ureport_design_menu_id IS NOT NULL
+  AND `id` = @ureport_menu_id AND `permission` = 'report:ureport:design';
+
+-- ----------------------------
+-- 菜单名称：统一 [报表管理] 下的报表菜单名称
+-- 只匹配父菜单为 /report 的固定组件，不影响其它同名菜单；名称已一致时不会更新
+-- ----------------------------
+UPDATE `system_menu` m
+JOIN (
+    SELECT `id` FROM `system_menu`
+    WHERE `path` = '/report' AND `parent_id` = 0 AND `deleted` = b'0'
+    ORDER BY `id` LIMIT 1
+) p ON m.`parent_id` = p.`id`
+SET m.`name` = CASE m.`component`
+    WHEN 'report/ureport/index' THEN 'UReport2 报表'
+    WHEN 'report/jmreport/index' THEN '积木报表'
+    WHEN 'report/jmreport/bi' THEN '积木仪表盘'
+    WHEN 'report/goview/index' THEN 'GoView 大屏'
+END
+WHERE m.`type` = 2 AND m.`deleted` = b'0'
+  AND (
+      (m.`component` = 'report/ureport/index' AND m.`permission` IN ('report:ureport:query', 'report:ureport:design'))
+      OR (m.`component` IN ('report/jmreport/index', 'report/jmreport/bi', 'report/goview/index'))
+  )
+  -- 名称已一致（按字节比较）时不更新，避免重复执行时刷新 update_time
+  AND CAST(m.`name` AS BINARY) <> CASE m.`component`
+    WHEN 'report/ureport/index' THEN 'UReport2 报表'
+    WHEN 'report/jmreport/index' THEN '积木报表'
+    WHEN 'report/jmreport/bi' THEN '积木仪表盘'
+    WHEN 'report/goview/index' THEN 'GoView 大屏'
+  END;
+
+COMMIT;
